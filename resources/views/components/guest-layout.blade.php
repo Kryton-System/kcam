@@ -28,12 +28,14 @@
     </div>
 
     <div class="sm:mx-auto sm:w-full sm:max-w-md text-center px-4">
-        <div class="inline-flex w-14 h-14 rounded-lg bg-emerald-600 items-center justify-center text-white font-extrabold text-2xl shadow-sm mb-3">
-            K
-        </div>
-        <h2 class="text-2xl font-bold tracking-tight text-slate-900">
-            {{ __('app.name') }}
-        </h2>
+        <a href="{{ route('home') }}" class="inline-block rounded-lg focus-visible:outline-2 focus-visible:outline-emerald-600" aria-label="{{ __('app.name') }}">
+            <div class="inline-flex w-14 h-14 rounded-lg bg-emerald-600 items-center justify-center text-white font-extrabold text-2xl shadow-sm mb-3">
+                K
+            </div>
+            <h2 class="text-2xl font-bold tracking-tight text-slate-900">
+                {{ __('app.name') }}
+            </h2>
+        </a>
         <p class="mt-1 text-sm text-slate-600 font-medium">
             {{ __('messages.tagline') }}
         </p>

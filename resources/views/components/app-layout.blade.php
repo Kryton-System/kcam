@@ -31,7 +31,7 @@
         <div class="flex flex-col flex-grow pt-5 overflow-y-auto">
             <!-- Brand & School Info -->
             <div class="px-5 flex items-center justify-between pb-5 border-b border-slate-100">
-                <div class="flex items-center gap-3">
+                <a href="{{ route('dashboard') }}" class="flex items-center gap-3 rounded-lg focus-visible:outline-2 focus-visible:outline-emerald-600" aria-label="{{ __('app.name') }}">
                     <div class="w-10 h-10 rounded-lg bg-emerald-600 flex items-center justify-center text-white font-bold text-lg shadow-xs">
                         K
                     </div>
@@ -43,7 +43,7 @@
                             {{ auth()->user()?->role?->label() ?? __('app.user_fallback') }}
                         </span>
                     </div>
-                </div>
+                </a>
             </div>
 
             <div class="px-5 pt-4">
@@ -216,7 +216,7 @@
 
     <!-- Mobile Header -->
     <header class="md:hidden sticky top-0 z-20 bg-white border-b border-slate-200 px-4 py-3 flex items-center justify-between">
-        <div class="flex items-center gap-2.5">
+        <a href="{{ route('dashboard') }}" class="flex items-center gap-2.5 rounded-lg focus-visible:outline-2 focus-visible:outline-emerald-600" aria-label="{{ __('app.name') }}">
             <div class="w-8 h-8 rounded-lg bg-emerald-600 flex items-center justify-center text-white font-bold text-sm">
                 K
             </div>
@@ -228,7 +228,7 @@
                     {{ auth()->user()?->role?->label() ?? '' }}
                 </span>
             </div>
-        </div>
+        </a>
 
         <div class="flex items-center gap-2">
             <x-language-switcher />
