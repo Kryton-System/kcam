@@ -25,9 +25,9 @@ return [
         'trust_3' => 'Role-Based Access',
     ],
     'preview' => [
-        'title' => 'School Operations Overview',
-        'subtitle' => 'Academic Session 2026',
-        'status' => 'Live System',
+        'title' => 'Sample School Operations Overview',
+        'subtitle' => 'Academic Session 2026 (sample data)',
+        'status' => 'Sample',
         'kpi_students' => 'Active Students',
         'kpi_students_val' => '184',
         'kpi_attendance' => 'Present Today',
