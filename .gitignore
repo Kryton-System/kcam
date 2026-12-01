@@ -28,3 +28,7 @@ Thumbs.db
 /.codegraph
 /database/*.sqlite*
 .vercel
+
+# Local secrets: never commit
+ssh.sh
+deploy/*.local.env
