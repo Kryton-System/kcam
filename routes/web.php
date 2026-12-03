@@ -15,10 +15,13 @@ use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\NoticeController;
 use App\Http\Controllers\PayrollController;
 use App\Http\Controllers\PortalController;
+use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\SchoolSettingsController;
 use App\Http\Controllers\StaffController;
 use App\Http\Controllers\StudentController;
 use App\Http\Controllers\TransportController;
 use App\Http\Controllers\TransportVehicleController;
+use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
 // Public home page (authenticated users go to dashboard)
@@ -53,6 +56,28 @@ Route::middleware('auth')->group(function (): void {
     Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])->name('logout');
 
     Route::get('/dashboard', DashboardController::class)->name('dashboard');
+
+    // Own profile (every role)
+    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::put('/profile', [ProfileController::class, 'update'])->middleware('throttle:20,1')->name('profile.update');
+    Route::put('/profile/password', [ProfileController::class, 'updatePassword'])->middleware('throttle:10,1')->name('profile.password');
+    Route::get('/profile/avatar/{account}', [ProfileController::class, 'avatar'])->name('profile.avatar');
+
+    // School logins (owner)
+    Route::prefix('users')->name('users.')->middleware('can:manage-users')->group(function (): void {
+        Route::get('/', [UserController::class, 'index'])->name('index');
+        Route::get('/create', [UserController::class, 'create'])->name('create');
+        Route::post('/', [UserController::class, 'store'])->name('store');
+        Route::get('/{account}/edit', [UserController::class, 'edit'])->name('edit');
+        Route::put('/{account}', [UserController::class, 'update'])->name('update');
+        Route::post('/{account}/toggle', [UserController::class, 'toggle'])->name('toggle');
+        Route::put('/{account}/password', [UserController::class, 'resetPassword'])->middleware('throttle:10,1')->name('password');
+    });
+
+    // School settings (owner); the logo is readable by every user of the school
+    Route::get('/settings', [SchoolSettingsController::class, 'edit'])->middleware('can:manage-school')->name('settings.edit');
+    Route::put('/settings', [SchoolSettingsController::class, 'update'])->middleware('can:manage-school')->name('settings.update');
+    Route::get('/settings/logo', [SchoolSettingsController::class, 'logo'])->name('settings.logo');
 
     // Every route below needs a permission: being logged in is never enough.
 

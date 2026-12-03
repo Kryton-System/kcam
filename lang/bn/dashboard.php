@@ -35,6 +35,8 @@ return [
         'admission_sub' => 'শিক্ষার্থী যোগ',
         'notices' => 'বিজ্ঞপ্তি ও এসএমএস',
         'notices_sub' => 'অভিভাবকদের বার্তা',
+        'add_user' => 'লগইন যোগ করুন',
+        'settings' => 'স্কুল সেটিংস',
     ],
 
     'payments' => [

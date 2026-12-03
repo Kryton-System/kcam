@@ -35,6 +35,8 @@ return [
         'admission_sub' => 'Add a student',
         'notices' => 'Notices & SMS',
         'notices_sub' => 'Messages to parents',
+        'add_user' => 'Add user login',
+        'settings' => 'School settings',
     ],
 
     'payments' => [

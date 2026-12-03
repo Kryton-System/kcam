@@ -5,6 +5,7 @@ declare(strict_types=1);
 return [
     'failed' => 'These credentials do not match any account.',
     'password' => 'The provided password is incorrect.',
+    'inactive' => 'This account has been turned off. Please contact the school office.',
     'throttle' => 'Too many failed attempts. Please try again in :seconds seconds.',
 
     'login' => [

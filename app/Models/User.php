@@ -31,6 +31,7 @@ class User extends Authenticatable
      */
     protected $attributes = [
         'role' => 'parent',
+        'is_active' => true,
     ];
 
     /**
@@ -62,6 +63,8 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'role' => UserRole::class,
+            'is_active' => 'boolean',
+            'last_login_at' => 'datetime',
         ];
     }
 
@@ -71,6 +74,24 @@ class User extends Authenticatable
     public function school(): BelongsTo
     {
         return $this->belongsTo(School::class);
+    }
+
+    /**
+     * URL of the profile photo, or null when the user has none.
+     */
+    public function avatarUrl(): ?string
+    {
+        return $this->avatar !== null ? route('profile.avatar', $this) : null;
+    }
+
+    /**
+     * One or two letters shown in place of a missing photo.
+     */
+    public function initials(): string
+    {
+        $words = preg_split('/\s+/u', trim((string) $this->name), -1, PREG_SPLIT_NO_EMPTY) ?: ['U'];
+
+        return mb_strtoupper(mb_substr($words[0], 0, 1).(isset($words[1]) ? mb_substr($words[1], 0, 1) : ''));
     }
 
     /**

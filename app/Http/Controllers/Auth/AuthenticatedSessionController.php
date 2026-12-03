@@ -57,9 +57,16 @@ class AuthenticatedSessionController extends Controller
             ]);
         }
 
+        if (! $user->is_active) {
+            throw ValidationException::withMessages([
+                'login' => __('auth.inactive'),
+            ]);
+        }
+
         RateLimiter::clear($this->throttleKey($request));
 
         Auth::login($user, (bool) $request->boolean('remember'));
+        $user->forceFill(['last_login_at' => now()])->saveQuietly();
         $request->session()->regenerate();
 
         return redirect()->intended(route('dashboard'));

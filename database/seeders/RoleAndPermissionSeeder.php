@@ -28,6 +28,7 @@ class RoleAndPermissionSeeder extends Seeder
             'manage-classes',
             'manage-subjects',
             'manage-staff',
+            'manage-users',
             'manage-payroll',
 
             // Students
@@ -95,6 +96,7 @@ class RoleAndPermissionSeeder extends Seeder
             'manage-classes',
             'manage-subjects',
             'manage-staff',
+            'manage-users',
             'manage-payroll',
             'view-students',
             'create-students',

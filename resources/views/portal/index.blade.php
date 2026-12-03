@@ -6,11 +6,16 @@
             <h1 class="text-xl md:text-2xl font-bold text-slate-900">{{ __('portal.my_children') }}</h1>
             <p class="text-xs md:text-sm text-slate-500 mt-1">{{ __('portal.title') }}</p>
         </div>
+
+        <div>
+            <x-button :href="route('profile.edit')" variant="secondary">{{ __('app.nav.profile') }}</x-button>
+        </div>
     </x-slot:header>
 
     @if ($children->isEmpty())
         <x-card>
             <p class="text-sm text-slate-600">{{ __('portal.index.empty') }}</p>
+            <p class="text-xs text-slate-500 mt-2">{{ __('profile.details.parent_mobile_hint') }}</p>
         </x-card>
     @else
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">

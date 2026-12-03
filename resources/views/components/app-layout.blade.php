@@ -32,9 +32,13 @@
             <!-- Brand & School Info -->
             <div class="px-5 flex items-center justify-between pb-5 border-b border-slate-100">
                 <a href="{{ route('dashboard') }}" class="flex items-center gap-3 rounded-lg focus-visible:outline-2 focus-visible:outline-emerald-600" aria-label="{{ __('app.name') }}">
-                    <div class="w-10 h-10 rounded-lg bg-emerald-600 flex items-center justify-center text-white font-bold text-lg shadow-xs">
-                        K
-                    </div>
+                    @if (auth()->user()?->school?->logo)
+                        <img src="{{ route('settings.logo') }}" alt="" class="w-10 h-10 rounded-lg object-contain bg-white ring-1 ring-slate-200">
+                    @else
+                        <div class="w-10 h-10 rounded-lg bg-emerald-600 flex items-center justify-center text-white font-bold text-lg shadow-xs">
+                            K
+                        </div>
+                    @endif
                     <div>
                         <h2 class="text-sm font-bold text-slate-900 leading-tight">
                             {{ auth()->user()?->school?->name_bn ?? auth()->user()?->school?->name ?? __('app.name') }}
@@ -188,19 +192,44 @@
                     {{ __('app.nav.transport') }}
                 </x-nav-link>
                 @endif
+
+                @if (auth()->user()?->can('manage-users') || auth()->user()?->can('manage-school'))
+                <div class="pt-4 mt-3 border-t border-slate-100"></div>
+                @endif
+
+                @can('manage-users')
+                <x-nav-link :href="route('users.index')" :active="request()->routeIs('users.*')">
+                    <x-slot:icon>
+                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
+                        </svg>
+                    </x-slot:icon>
+                    {{ __('app.nav.users') }}
+                </x-nav-link>
+                @endcan
+
+                @can('manage-school')
+                <x-nav-link :href="route('settings.edit')" :active="request()->routeIs('settings.*')">
+                    <x-slot:icon>
+                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                        </svg>
+                    </x-slot:icon>
+                    {{ __('app.nav.settings') }}
+                </x-nav-link>
+                @endcan
             </nav>
 
             <!-- User Footer -->
             <div class="p-4 border-t border-slate-100 flex items-center justify-between">
-                <div class="flex items-center gap-2">
-                    <div class="w-8 h-8 rounded-lg bg-slate-200 flex items-center justify-center text-slate-700 text-xs font-bold">
-                        {{ mb_substr(auth()->user()?->name ?? 'U', 0, 1) }}
-                    </div>
+                <a href="{{ route('profile.edit') }}" class="flex items-center gap-2 min-w-0 rounded-lg p-1 -m-1 hover:bg-slate-50 {{ request()->routeIs('profile.*') ? 'bg-emerald-50' : '' }}" title="{{ __('app.nav.profile') }}">
+                    <x-avatar :user="auth()->user()" size="xs" />
                     <div class="truncate text-xs">
                         <p class="font-semibold text-slate-900 truncate">{{ auth()->user()?->name ?? 'User' }}</p>
-                        <p class="text-slate-500 truncate">{{ auth()->user()?->email ?? '' }}</p>
+                        <p class="text-slate-500 truncate">{{ __('app.nav.profile') }}</p>
                     </div>
-                </div>
+                </a>
 
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
@@ -232,6 +261,9 @@
 
         <div class="flex items-center gap-2">
             <x-language-switcher />
+            <a href="{{ route('profile.edit') }}" class="touch-target flex items-center justify-center" aria-label="{{ __('app.nav.profile') }}">
+                <x-avatar :user="auth()->user()" size="xs" />
+            </a>
         <form method="POST" action="{{ route('logout') }}">
             @csrf
             <button type="submit" class="p-2 text-slate-500 hover:text-slate-800 touch-target flex items-center justify-center">
@@ -244,7 +276,7 @@
     </header>
 
     <!-- Main Content Area -->
-    <main class="flex-1 md:pl-64 flex flex-col min-h-screen">
+    <main class="flex-1 min-w-0 md:pl-64 flex flex-col min-h-screen">
         <div class="flex-1 px-4 py-5 sm:px-6 md:px-8 max-w-7xl w-full mx-auto">
             @if (isset($header))
                 <div class="mb-6 pb-4 border-b border-slate-200/70 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">

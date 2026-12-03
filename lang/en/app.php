@@ -21,6 +21,9 @@ return [
         'payroll' => 'Payroll',
         'notices' => 'Notices & SMS',
         'transport' => 'Transport',
+        'users' => 'Users',
+        'settings' => 'School settings',
+        'profile' => 'My profile',
     ],
 
     'short' => [

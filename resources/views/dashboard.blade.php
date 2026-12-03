@@ -25,6 +25,8 @@
         ['route' => 'fees.index', 'label' => __('dashboard.quick.fees'), 'show' => config('kcam.modules.fees') && auth()->user()->can('collect-fees')],
         ['route' => 'students.create', 'label' => __('dashboard.quick.admission'), 'show' => auth()->user()->can('create-students')],
         ['route' => 'notices.index', 'label' => __('dashboard.quick.notices'), 'show' => config('kcam.modules.notices')],
+        ['route' => 'users.create', 'label' => __('dashboard.quick.add_user'), 'show' => auth()->user()->can('manage-users')],
+        ['route' => 'settings.edit', 'label' => __('dashboard.quick.settings'), 'show' => auth()->user()->can('manage-school')],
     ]])
 
     {{-- Figures: compact blocks, one line of meaning each --}}
