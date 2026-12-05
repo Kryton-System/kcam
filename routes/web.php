@@ -36,6 +36,9 @@ Route::get('/', function () {
     return view('welcome');
 })->name('home');
 
+// Public features overview
+Route::view('/features', 'features')->name('features');
+
 // Health check endpoint for uptime monitoring & Gate E
 Route::get('/health', HealthCheckController::class)->name('health');
 

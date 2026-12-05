@@ -1,0 +1,115 @@
+@php
+    $groups = __('features.groups');
+    $roles = __('features.roles');
+@endphp
+<!DOCTYPE html>
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="scroll-smooth">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="{{ __('features.subheading') }}">
+    <title>{{ __('features.title') }} | {{ __('app.name') }}</title>
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#16a34a">
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+</head>
+<body class="bg-slate-50 text-slate-900 font-sans antialiased selection:bg-emerald-100 selection:text-emerald-900">
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+            <a href="{{ route('home') }}" aria-label="{{ __('app.name') }}" class="flex items-center gap-3 shrink-0 rounded-lg">
+                <div class="w-9 h-9 rounded-xl bg-emerald-600 flex items-center justify-center text-white font-extrabold text-lg shadow-xs">K</div>
+                <div class="leading-tight">
+                    <span class="block text-base font-bold tracking-tight text-slate-900">{{ __('app.name') }}</span>
+                    <span class="hidden sm:block text-[11px] font-medium text-slate-500">{{ __('app.tagline') }}</span>
+                </div>
+            </a>
+
+            <div class="flex items-center gap-2 sm:gap-3">
+                <a href="{{ route('home') }}" class="hidden sm:inline text-sm font-medium text-slate-600 hover:text-emerald-700">{{ __('features.cta_home') }}</a>
+                <x-language-switcher />
+                @auth
+                    <a href="{{ route('dashboard') }}" class="inline-flex items-center px-4 py-2 rounded-lg bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700">{{ __('home.nav.dashboard') }}</a>
+                @else
+                    <a href="{{ route('login') }}" class="inline-flex items-center px-4 py-2 rounded-lg bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700">{{ __('home.nav.login') }}</a>
+                @endauth
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <section class="bg-gradient-to-b from-white to-slate-50 border-b border-slate-200/80">
+            <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16 text-center">
+                <p class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>{{ __('features.badge') }}
+                </p>
+                <h1 class="mt-5 text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-tight text-slate-900">{{ __('features.heading') }}</h1>
+                <p class="mt-4 text-base sm:text-lg text-slate-600 leading-relaxed max-w-3xl mx-auto">{{ __('features.subheading') }}</p>
+
+                <nav class="mt-8 flex flex-wrap justify-center gap-2" aria-label="{{ __('features.jump') }}">
+                    @foreach ($groups as $key => $group)
+                        <a href="#{{ $key }}" class="px-3 py-1.5 rounded-full bg-white border border-slate-200 text-xs sm:text-sm font-medium text-slate-700 hover:border-emerald-500 hover:text-emerald-700">{{ $group['title'] }}</a>
+                    @endforeach
+                </nav>
+            </div>
+        </section>
+
+        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
+            <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+                @foreach ($groups as $key => $group)
+                    @php $soon = $group['soon'] ?? []; @endphp
+                    <article id="{{ $key }}" class="scroll-mt-24 rounded-2xl bg-white border border-slate-200 p-6 shadow-xs hover:border-emerald-300 hover:shadow-sm transition">
+                        <div class="flex items-center gap-3">
+                            <span class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center font-bold">{{ $loop->iteration }}</span>
+                            <h2 class="text-lg font-bold text-slate-900">{{ $group['title'] }}</h2>
+                        </div>
+                        <p class="mt-3 text-sm text-slate-600 leading-relaxed">{{ $group['body'] }}</p>
+                        <ul class="mt-4 space-y-2">
+                            @foreach ($group['items'] as $index => $item)
+                                <li class="flex items-start gap-2.5 text-sm text-slate-800">
+                                    @if (in_array($index, $soon, true))
+                                        <span class="mt-1.5 w-2 h-2 rounded-full border border-slate-400 shrink-0"></span>
+                                        <span class="text-slate-500">{{ $item }} <span class="ml-1 rounded bg-amber-50 border border-amber-200 px-1.5 py-0.5 text-[10px] font-semibold text-amber-800">{{ __('features.soon') }}</span></span>
+                                    @else
+                                        <svg class="mt-0.5 w-4 h-4 text-emerald-600 shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M16.7 5.3a1 1 0 0 1 0 1.4l-8 8a1 1 0 0 1-1.4 0l-4-4a1 1 0 1 1 1.4-1.4L8 12.6l7.3-7.3a1 1 0 0 1 1.4 0Z" clip-rule="evenodd"/></svg>
+                                        <span>{{ $item }}</span>
+                                    @endif
+                                </li>
+                            @endforeach
+                        </ul>
+                    </article>
+                @endforeach
+            </div>
+        </section>
+
+        <section class="bg-white border-y border-slate-200/80">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-14">
+                <h2 class="text-2xl font-bold text-slate-900 text-center">{{ __('features.roles_heading') }}</h2>
+                <div class="mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    @foreach ($roles as [$role, $summary])
+                        <div class="rounded-xl bg-slate-50 border border-slate-200 p-5">
+                            <h3 class="font-bold text-emerald-700">{{ $role }}</h3>
+                            <p class="mt-2 text-sm text-slate-700 leading-relaxed">{{ $summary }}</p>
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+        </section>
+
+        <section class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-14 text-center">
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">{{ __('features.cta_heading') }}</h2>
+            <p class="mt-3 text-slate-600">{{ __('features.cta_body') }}</p>
+            <div class="mt-6 flex flex-wrap justify-center gap-3">
+                <a href="{{ auth()->check() ? route('dashboard') : route('login') }}" class="inline-flex items-center px-6 py-3 rounded-xl bg-emerald-600 text-white text-sm font-semibold hover:bg-emerald-700">{{ __('features.cta_login') }}</a>
+                <a href="{{ route('home') }}" class="inline-flex items-center px-6 py-3 rounded-xl border border-slate-300 bg-white text-slate-800 text-sm font-semibold hover:bg-slate-50">{{ __('features.cta_home') }}</a>
+            </div>
+        </section>
+    </main>
+
+    <footer class="bg-slate-950 text-slate-400 text-xs">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <span>&copy; {{ date('Y') }} {{ __('app.name') }}. {{ __('home.footer.rights') }}</span>
+            <a href="{{ route('home') }}" class="hover:text-white">{{ __('features.cta_home') }}</a>
+        </div>
+    </footer>
+</body>
+</html>

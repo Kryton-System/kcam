@@ -31,6 +31,7 @@
             </a>
 
             <nav class="hidden lg:flex items-center gap-7 text-sm font-medium text-slate-600" aria-label="{{ __('app.name') }}">
+                <a href="{{ route('features') }}" class="hover:text-emerald-700 transition-colors font-semibold text-emerald-700">{{ __('features.nav') }}</a>
                 <a href="#comparison" class="hover:text-emerald-700 transition-colors">{{ __('home.nav.comparison') }}</a>
                 <a href="#modules" class="hover:text-emerald-700 transition-colors">{{ __('home.nav.modules') }}</a>
                 <a href="#onboarding" class="hover:text-emerald-700 transition-colors">{{ __('home.nav.onboarding') }}</a>
@@ -405,6 +406,7 @@
                 <div class="md:col-span-2 space-y-3">
                     <h3 class="text-xs font-bold uppercase tracking-wider text-white">{{ __('home.footer.col_platform') }}</h3>
                     <ul class="space-y-2 text-sm">
+                        <li><a href="{{ route('features') }}" class="text-slate-400 hover:text-white transition-colors">{{ __('features.nav') }}</a></li>
                         <li><a href="#comparison" class="text-slate-400 hover:text-white transition-colors">{{ __('home.nav.comparison') }}</a></li>
                         <li><a href="#modules" class="text-slate-400 hover:text-white transition-colors">{{ __('home.nav.modules') }}</a></li>
                         <li><a href="#onboarding" class="text-slate-400 hover:text-white transition-colors">{{ __('home.nav.onboarding') }}</a></li>
