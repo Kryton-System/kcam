@@ -14,7 +14,7 @@ return [
         'dashboard' => 'Dashboard',
     ],
     'hero' => [
-        'badge' => 'Built for 50 to 200 student kindergartens and primary schools',
+        'badge' => 'Built for kindergartens and primary schools of every size',
         'heading' => 'Stop losing fees to paper registers and manual receipt books.',
         'subheading' => 'Give your school owner, teachers, accountant, and parents one bilingual system on any phone. Take attendance in two taps, issue numbered receipts, and close your daily cash book in minutes.',
         'cta_primary' => 'Sign in to School',
