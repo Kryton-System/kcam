@@ -6,6 +6,7 @@ use App\Http\Controllers\AccountsController;
 use App\Http\Controllers\AttendanceController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\RegisteredSchoolController;
+use App\Http\Controllers\CertificateController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ExamController;
 use App\Http\Controllers\FeeController;
@@ -16,15 +17,17 @@ use App\Http\Controllers\NoticeController;
 use App\Http\Controllers\PayrollController;
 use App\Http\Controllers\PortalController;
 use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\ReceiptController;
 use App\Http\Controllers\SchoolSettingsController;
 use App\Http\Controllers\StaffController;
 use App\Http\Controllers\StudentController;
+use App\Http\Controllers\TranscriptController;
 use App\Http\Controllers\TransportController;
 use App\Http\Controllers\TransportVehicleController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
-// Public home page (authenticated users go to dashboard)
+// Public home page (authenticated users go straight to dashboard)
 Route::get('/', function () {
     if (auth()->check()) {
         return redirect()->route('dashboard');
@@ -106,13 +109,34 @@ Route::middleware('auth')->group(function (): void {
     Route::prefix('fees')->name('fees.')->middleware('module:fees')->group(function (): void {
         Route::get('/', [FeeController::class, 'index'])->middleware('can:collect-fees')->name('index');
         Route::post('/{invoice}/collect', [FeeController::class, 'collect'])->middleware('can:collect-fees')->name('collect');
+        Route::get('/receipts/{receipt}', [ReceiptController::class, 'show'])->middleware('can:collect-fees')->name('receipts.show');
+    });
+
+    // Certificates (issued per student, under students module)
+    Route::prefix('certificates')->name('certificates.')->middleware('module:students')->group(function (): void {
+        Route::get('/', [CertificateController::class, 'index'])->middleware('can:view-students')->name('index');
+        Route::post('/', [CertificateController::class, 'store'])->middleware('can:create-students')->name('store');
+        Route::get('/{certificate}', [CertificateController::class, 'show'])->middleware('can:view-students')->name('show');
+        Route::get('/{certificate}/pdf', [CertificateController::class, 'pdf'])->middleware('can:view-students')->name('pdf');
     });
 
     // Exams & Results
     Route::prefix('exams')->name('exams.')->middleware('module:exams')->group(function (): void {
         Route::get('/', [ExamController::class, 'index'])->middleware('can:view-exams')->name('index');
+        Route::post('/', [ExamController::class, 'store'])->middleware('can:manage-exams')->name('store');
+        Route::get('/{exam}', [ExamController::class, 'show'])->middleware('can:view-exams')->name('show');
+        Route::put('/{exam}', [ExamController::class, 'update'])->middleware('can:manage-exams')->name('update');
+        Route::post('/{exam}/publish', [ExamController::class, 'publish'])->middleware('can:publish-results')->name('publish');
+        Route::post('/{exam}/unpublish', [ExamController::class, 'unpublish'])->middleware('can:publish-results')->name('unpublish');
+        Route::get('/{exam}/results/pdf', [ExamController::class, 'exportResultsPdf'])->middleware('can:view-exams')->name('results.pdf');
         Route::get('/{exam}/marks', [ExamController::class, 'editMarks'])->middleware('can:enter-marks')->name('marks.edit');
         Route::put('/{exam}/marks', [ExamController::class, 'updateMarks'])->middleware('can:enter-marks')->name('marks.update');
+    });
+
+    // Student Academic Transcripts & PDF Export
+    Route::middleware(['module:exams', 'can:view-exams'])->group(function (): void {
+        Route::get('/students/{student}/transcript', [TranscriptController::class, 'show'])->name('students.transcript.show');
+        Route::get('/students/{student}/transcript/pdf', [TranscriptController::class, 'pdf'])->name('students.transcript.pdf');
     });
 
     // Notices & SMS
@@ -125,6 +149,7 @@ Route::middleware('auth')->group(function (): void {
     Route::prefix('portal')->name('portal.')->middleware('module:portal')->group(function (): void {
         Route::get('/', [PortalController::class, 'index'])->middleware('can:view-portal')->name('index');
         Route::get('/children/{student}', [PortalController::class, 'show'])->middleware('can:view-portal')->name('children.show');
+        Route::get('/children/{student}/transcript/pdf', [PortalController::class, 'transcriptPdf'])->middleware('can:view-portal')->name('children.transcript.pdf');
     });
 
     // Accounts: expenses, monthly summary, daily cash book

@@ -242,6 +242,6 @@ test('student profile shows BDRIS number, religion and the photo', function (): 
     $this->actingAs($owner)->get(route('students.show', $student))
         ->assertOk()
         ->assertSee('20191234567890123')
-        ->assertSee('ইসলাম')
+        ->assertSee('Islam')
         ->assertSee(route('students.photo', $student), false);
 });

@@ -90,6 +90,8 @@ return [
     'show' => [
         'list' => 'Student list',
         'edit' => 'Edit',
+        'transcript' => 'Transcript',
+        'certificates' => 'Certificates',
         'section_student' => 'Student',
         'section_guardian' => 'Guardian',
         'no_photo' => 'No photo',

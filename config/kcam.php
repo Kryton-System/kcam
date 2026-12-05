@@ -20,6 +20,14 @@ return [
     'mode' => env('KCAM_MODE', 'single'),
 
     /*
+     * Allow DemoSchoolSeeder outside local and testing, for a demo install only.
+     * The demo logins share a well known password: never set this on a real school.
+     */
+    'demo_seed' => (bool) env('KCAM_DEMO_SEED', false),
+
+    'pdf_driver' => env('KCAM_PDF_DRIVER', 'auto'),
+
+    /*
     |--------------------------------------------------------------------------
     | Modules
     |--------------------------------------------------------------------------

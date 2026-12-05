@@ -12,6 +12,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\Storage;
 
 class School extends Model
 {
@@ -53,6 +54,20 @@ class School extends Model
     }
 
     // ---- Relationships ----
+
+    /**
+     * The logo as a data URI, so printed documents and headless PDF rendering need no signed-in request.
+     */
+    public function logoDataUri(): ?string
+    {
+        if ($this->logo === null || ! Storage::disk('local')->exists($this->logo)) {
+            return null;
+        }
+
+        $disk = Storage::disk('local');
+
+        return 'data:'.$disk->mimeType($this->logo).';base64,'.base64_encode((string) $disk->get($this->logo));
+    }
 
     public function users(): HasMany
     {

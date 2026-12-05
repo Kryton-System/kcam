@@ -100,6 +100,8 @@ Quick action buttons sit above the figures. Each has a condition in its view.
 | Owner | Fees | `modules.fees` and `can('collect-fees')` | `module:fees`, `can:collect-fees` |
 | Owner | Admission | `can('create-students')` only | `module:students`, `can:create-students` |
 | Owner | Notices | `modules.notices` | `module:notices`, `can:view-notices` |
+| Owner | Add user login | `can('manage-users')` | `can:manage-users` |
+| Owner | School settings | `can('manage-school')` | `can:manage-school` |
 | Teacher | Take attendance | `modules.attendance` and `can('take-attendance')` | same |
 | Teacher | Enter marks | `modules.exams` and `can('enter-marks')` | `module:exams`, `can:enter-marks` |
 | Teacher | Student list | `modules.students` | `module:students`, `can:view-students` |

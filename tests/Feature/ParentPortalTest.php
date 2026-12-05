@@ -119,7 +119,7 @@ test('a parent without a mobile sees no children', function (): void {
     $family = portalFamily();
     $family['parent']->forceFill(['mobile' => null])->save();
 
-    $this->actingAs($family['parent'])->get(route('portal.index'))->assertOk()->assertSee('কোনো শিশু');
+    $this->actingAs($family['parent'])->get(route('portal.index'))->assertOk()->assertSee('No children found');
     $this->actingAs($family['parent'])->get(route('portal.children.show', $family['student']))->assertNotFound();
 });
 
@@ -146,7 +146,7 @@ test('child page shows profile, attendance summary, dues and receipts', function
         ->assertOk()
         ->assertSee($family['student']->student_code)
         ->assertSee('REC-2026-00042')
-        ->assertSee('উপস্থিত')
+        ->assertSee('Present')
         ->assertSee('৳');
 });
 

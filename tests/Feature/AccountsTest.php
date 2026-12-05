@@ -217,7 +217,7 @@ test('lists, summary and cash book never include another schools data', function
     accountsPayment($other, 555500, now()->toDateTimeString());
 
     $this->actingAs($owner)->get(route('accounts.expenses'))->assertOk()->assertDontSee('Foreign Payee');
-    $this->actingAs($owner)->get(route('accounts.index'))->assertOk()->assertDontSee('Secret')->assertSee('৳০.০০');
+    $this->actingAs($owner)->get(route('accounts.index'))->assertOk()->assertDontSee('Secret')->assertSee('৳0.00');
     $this->actingAs($owner)->get(route('accounts.cash-book'))->assertOk()->assertDontSee('Foreign Payee');
 });
 
@@ -255,9 +255,9 @@ test('net can be negative and the month picker drives the page', function (): vo
     accountsExpense($owner->school, accountsCategory($owner->school), 5000, '2026-03-10');
 
     $this->actingAs($owner)->get(route('accounts.index', ['month' => '2026-03']))
-        ->assertOk()->assertSee('-')->assertSee('স্টেশনারি')->assertSee('৳৫০.০০');
+        ->assertOk()->assertSee('-')->assertSee('স্টেশনারি')->assertSee('৳50.00');
 
-    $this->actingAs($owner)->get(route('accounts.index', ['month' => '২০২৬-০৩']))->assertOk()->assertSee('৳৫০.০০');
+    $this->actingAs($owner)->get(route('accounts.index', ['month' => '২০২৬-০৩']))->assertOk()->assertSee('৳50.00');
     $this->actingAs($owner)->get(route('accounts.index', ['month' => 'garbage']))->assertSessionHasErrors('month');
 });
 
@@ -279,9 +279,9 @@ test('cash book lists one days receipts and live expenses with totals', function
         ->assertSee('Day Payee')
         ->assertDontSee('Voided Payee')
         ->assertDontSee('Next Day Payee')
-        ->assertSee('৳২,৫০০.০০')
-        ->assertSee('৳১,০০০.০০')
-        ->assertSee('৳১,৫০০.০০');
+        ->assertSee('৳2,500.00')
+        ->assertSee('৳1,000.00')
+        ->assertSee('৳1,500.00');
 });
 
 test('cash book rejects a malformed date', function (): void {

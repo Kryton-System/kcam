@@ -28,6 +28,7 @@ return [
         'receipts' => 'Receipts',
         'no_receipts' => 'No receipts',
         'results' => 'Results',
+        'download_transcript' => 'Download Transcript PDF',
         'no_results' => 'No published results',
         'notices' => 'Notices',
         'no_notices' => 'No notices',

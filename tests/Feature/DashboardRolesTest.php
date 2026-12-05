@@ -59,7 +59,7 @@ function dashboardSchool(): array
     return ['school' => $school, 'year' => $year, 'class' => $class, 'enrollment' => $enrollment, 'invoice' => $invoice];
 }
 
-test('owner dashboard shows students, collections, dues, expenses and staff with Bangla digits', function (): void {
+test('owner dashboard shows students, collections, dues, expenses and staff in English by default', function (): void {
     $data = dashboardSchool();
     $owner = schoolUser(UserRole::Owner, $data['school']);
     Expense::factory()->create(['school_id' => $data['school']->id, 'amount' => 25000, 'spent_on' => now()->toDateString()]);
@@ -75,24 +75,24 @@ test('owner dashboard shows students, collections, dues, expenses and staff with
 
     $this->actingAs($owner)->get(route('dashboard'))
         ->assertOk()
-        ->assertSee('৳৬০০.০০')
-        ->assertSee('৳৪০০.০০')
-        ->assertSee('৳২৫০.০০')
-        ->assertDontSee('৳৯৯৯.০০')
+        ->assertSee('৳600.00')
+        ->assertSee('৳400.00')
+        ->assertSee('৳250.00')
+        ->assertDontSee('৳999.00')
         ->assertSee('Rafi Khan')
         ->assertSee('REC-2026-00042');
 });
 
-test('owner dashboard uses English digits and dates in English', function (): void {
+test('owner dashboard uses Bangla digits and dates after switching to Bangla', function (): void {
     $data = dashboardSchool();
     $owner = schoolUser(UserRole::Owner, $data['school']);
 
-    $this->actingAs($owner)->get(route('locale.switch', 'en'));
+    $this->actingAs($owner)->get(route('locale.switch', 'bn'));
     $this->actingAs($owner)->get(route('dashboard'))
         ->assertOk()
-        ->assertSee('৳400.00')
-        ->assertSee('৳600.00')
-        ->assertDontSee('৬০০.০০');
+        ->assertSee('৳৪০০.০০')
+        ->assertSee('৳৬০০.০০')
+        ->assertDontSee('600.00');
 });
 
 test('accountant dashboard shows collections, dues, expenses and receipt history', function (): void {
@@ -102,8 +102,8 @@ test('accountant dashboard shows collections, dues, expenses and receipt history
 
     $this->actingAs($accountant)->get(route('dashboard'))
         ->assertOk()
-        ->assertSee('৳৬০০.০০')
-        ->assertSee('৳৪০০.০০')
+        ->assertSee('৳600.00')
+        ->assertSee('৳400.00')
         ->assertSee('Chalk Supplier')
         ->assertSee('REC-2026-00042')
         ->assertSee(route('accounts.index'), false);
@@ -130,12 +130,12 @@ test('teacher dashboard shows attendance and upcoming exams but no fee or expens
 
     $this->actingAs($teacher)->get(route('dashboard'))
         ->assertOk()
-        ->assertSee('উপস্থিত')
+        ->assertSee('Present')
         ->assertSee('মধ্যবর্তী পরীক্ষা')
         ->assertSee('শুক্রবার অভিভাবক সভা')
         ->assertSee('Rafi Khan')
-        ->assertDontSee('৳৬০০.০০')
-        ->assertDontSee('৳৪০০.০০')
+        ->assertDontSee('৳600.00')
+        ->assertDontSee('৳400.00')
         ->assertDontSee(route('accounts.index'), false);
 });
 
@@ -156,5 +156,18 @@ test('teacher sees a class overview without a school-wide finance card', functio
 
     $this->actingAs($teacher)->get(route('dashboard'))
         ->assertOk()
-        ->assertSee($data['class']->name_bn ?? $data['class']->name);
+        ->assertSee($data['class']->name_bn ?? $data['class']->name)
+        ->assertSee(route('attendance.index', ['class_id' => $data['class']->id]), false);
+});
+
+test('owner dashboard calculates net balance and honors module toggles', function (): void {
+    $data = dashboardSchool();
+    $owner = schoolUser(UserRole::Owner, $data['school']);
+    Expense::factory()->create(['school_id' => $data['school']->id, 'amount' => 25000, 'spent_on' => now()->toDateString()]);
+
+    // 600.00 collected - 250.00 expense = 350.00 surplus
+    $this->actingAs($owner)->get(route('dashboard'))
+        ->assertOk()
+        ->assertSee('৳350.00')
+        ->assertSee(__('dashboard.owner.surplus'));
 });

@@ -66,7 +66,7 @@ Order inside the phase: 2.3 before 2.1 (fees feed the dashboard), 2.4 needs acad
 
 | # | Item | Done when |
 |---|---|---|
-| 4.1 | School settings: logo, name, accent colour, address, module toggles, saved in the database and shown on receipts and report cards | New customer is branded without editing code |
+| 4.1 | School settings (partly done 2026-12-03: name, Bangla name, EIIN, contact, address and logo are editable at `/settings`; accent colour, module toggles and use on receipts are still open): logo, name, accent colour, address, module toggles, saved in the database and shown on receipts and report cards | New customer is branded without editing code |
 | 4.2 | Installer polish: `kcam:install` also seeds sample classes and a fee head, and prints next steps | A fresh server goes from zero to login in under 15 minutes |
 | 4.3 | Backups: nightly database dump command, retention, restore command, documented | Restore tested on a clean machine |
 | 4.4 | Update path: documented `git pull`, `composer install`, `migrate`, `npm run build` and a `kcam:update` wrapper that runs them safely | An update never needs manual steps |

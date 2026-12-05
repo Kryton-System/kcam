@@ -88,7 +88,12 @@
             <div class="p-5 space-y-4 text-sm">
                 @forelse ($results as $marks)
                     <div>
-                        <h3 class="font-semibold">{{ $marks->first()->exam->name_bn ?? $marks->first()->exam->name }}</h3>
+                        <div class="flex items-center justify-between gap-2 mb-1">
+                            <h3 class="font-semibold">{{ $marks->first()->exam->name_bn ?? $marks->first()->exam->name }}</h3>
+                            <a href="{{ route('portal.children.transcript.pdf', [$student, 'exam_id' => $marks->first()->exam_id]) }}" class="text-xs font-semibold text-emerald-700 hover:underline">
+                                {{ __('portal.show.download_transcript') }}
+                            </a>
+                        </div>
                         @foreach ($marks as $mark)
                             <div class="flex justify-between border-b border-slate-100 py-1">
                                 <span>{{ $mark->subject?->name_bn ?? $mark->subject?->name }}</span>

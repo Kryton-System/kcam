@@ -13,6 +13,7 @@ return [
         'children' => 'My children',
         'attendance' => 'Attendance',
         'students' => 'Student list',
+        'certificates' => 'Certificates',
         'fees' => 'Fees & collection',
         'exams' => 'Exams & results',
         'accounts' => 'Accounts',

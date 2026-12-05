@@ -8,14 +8,18 @@ use App\Domain\Accounts\Models\Expense;
 use App\Domain\Attendance\Models\AttendanceRecord;
 use App\Domain\Exams\Models\Exam;
 use App\Domain\Fees\Models\Invoice;
+use App\Domain\Inventory\Models\InventoryItem;
 use App\Domain\Notices\Models\Notice;
 use App\Domain\Payments\Models\Payment;
 use App\Domain\Payments\Models\Receipt;
+use App\Domain\Payroll\Models\Payslip;
 use App\Domain\School\Models\AcademicYear;
 use App\Domain\School\Models\SchoolClass;
 use App\Domain\Staff\Models\Staff;
 use App\Domain\Student\Models\Enrollment;
 use App\Domain\Student\Models\Student;
+use App\Domain\Transport\Models\TransportAssignment;
+use App\Domain\Transport\Models\TransportRoute;
 use App\Support\Enums\AttendanceStatus;
 use App\Support\Enums\PaymentStatus;
 use App\Support\Enums\StudentStatus;
@@ -61,15 +65,36 @@ class DashboardController extends Controller
     private function ownerFigures(?AcademicYear $academicYear): array
     {
         $attendance = $this->attendanceToday();
+        $currentMonth = now()->format('Y-m');
+
+        $lowStockCount = config('kcam.modules.inventory')
+            ? InventoryItem::query()
+                ->withSum('movements as stock', 'quantity')
+                ->get()
+                ->filter(fn (InventoryItem $item): bool => $item->isLowStock((int) ($item->stock ?? 0)))
+                ->count()
+            : 0;
+
+        $pendingPayslips = config('kcam.modules.payroll')
+            ? Payslip::where('month', $currentMonth)->where('status', Payslip::PENDING)->count()
+            : 0;
+
+        $transportRoutes = config('kcam.modules.transport') ? TransportRoute::count() : 0;
+        $transportRiders = config('kcam.modules.transport') ? TransportAssignment::count() : 0;
 
         return [
             'totalStudents' => Student::count(),
             'activeStudents' => Student::where('status', StudentStatus::Active)->count(),
+            'billedThisMonth' => $this->billedForMonth($currentMonth),
             'collectedThisMonth' => $this->collectedBetween(now()->startOfMonth(), now()->endOfMonth()),
             'outstandingDues' => $this->outstandingDues(),
             'expensesThisMonth' => $this->expensesBetween(now()->startOfMonth(), now()->endOfMonth()),
             'staffActive' => Staff::where('status', 'active')->count(),
             'staffTotal' => Staff::count(),
+            'pendingPayslips' => $pendingPayslips,
+            'lowStockCount' => $lowStockCount,
+            'transportRoutes' => $transportRoutes,
+            'transportRiders' => $transportRiders,
             'attendance' => $attendance,
             'upcomingExams' => $this->upcomingExams($academicYear),
             'recentPayments' => $this->recentPayments(5),
@@ -83,6 +108,7 @@ class DashboardController extends Controller
     private function accountantFigures(): array
     {
         return [
+            'billedThisMonth' => $this->billedForMonth(now()->format('Y-m')),
             'collectedToday' => $this->collectedBetween(now()->startOfDay(), now()->endOfDay()),
             'paymentsToday' => $this->paymentsCountBetween(now()->startOfDay(), now()->endOfDay()),
             'collectedThisMonth' => $this->collectedBetween(now()->startOfMonth(), now()->endOfMonth()),
@@ -109,6 +135,13 @@ class DashboardController extends Controller
             'recentNotices' => Notice::latest('created_at')->limit(3)->get(),
             'recentStudents' => Student::with('currentEnrollment.schoolClass')->latest('id')->limit(5)->get(),
         ];
+    }
+
+    private function billedForMonth(string $month): int
+    {
+        return (int) Invoice::where('month', $month)
+            ->where('status', '!=', 'cancelled')
+            ->sum('total');
     }
 
     private function collectedBetween(\DateTimeInterface $from, \DateTimeInterface $to): int
@@ -177,7 +210,7 @@ class DashboardController extends Controller
     /**
      * Per class: enrolled students and how many were marked present or absent today.
      *
-     * @return list<array{name: string, students: int, present: int, absent: int, marked: int}>
+     * @return list<array{class_id: int, name: string, students: int, present: int, absent: int, marked: int}>
      */
     private function classRows(?AcademicYear $academicYear): array
     {
@@ -202,6 +235,7 @@ class DashboardController extends Controller
             $classMarks = $marks->where('class_id', $class->id);
 
             return [
+                'class_id' => $class->id,
                 'name' => $class->name_bn ?? $class->name,
                 'students' => (int) ($enrolled[$class->id] ?? 0),
                 'present' => (int) $classMarks->where('status', AttendanceStatus::Present->value)->sum('total'),

@@ -39,8 +39,8 @@ describe('payroll authorization', function (): void {
         $owner = schoolUser(UserRole::Owner, $school);
         $payslip = makePayslip($school);
 
-        $this->actingAs($owner)->get('/payroll?month=2026-01')->assertOk()->assertSee('বেতন');
-        $this->actingAs($owner)->get("/payroll/{$payslip->id}")->assertOk()->assertSee('বেতন স্লিপ');
+        $this->actingAs($owner)->get('/payroll?month=2026-01')->assertOk()->assertSee('Payroll');
+        $this->actingAs($owner)->get("/payroll/{$payslip->id}")->assertOk()->assertSee('Payslip');
     });
 
     test('other roles are denied', function (UserRole $role): void {
@@ -78,7 +78,7 @@ describe('payroll authorization', function (): void {
         makePayslip($school, ['basic' => 1111100, 'net' => 1111100]);
         makePayslip(School::factory()->create(), ['basic' => 9999900, 'net' => 9999900]);
 
-        $this->actingAs($owner)->get('/payroll?month=2026-01')->assertSee('১১,১১১')->assertDontSee('৯৯,৯৯৯');
+        $this->actingAs($owner)->get('/payroll?month=2026-01')->assertSee('11,111')->assertDontSee('99,999');
     });
 });
 
@@ -286,8 +286,8 @@ describe('printable payslip', function (): void {
         $this->actingAs($owner)->get("/payroll/{$slip->id}")->assertOk()
             ->assertSee($slip->staff->name_bn)
             ->assertSee('2026-02')
-            ->assertSee('১৫,০০০')
-            ->assertSee('১৩,৭৪৯');
+            ->assertSee('15,000')
+            ->assertSee('13,749');
     });
 
     test('names are escaped', function (): void {

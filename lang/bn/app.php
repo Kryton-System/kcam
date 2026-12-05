@@ -13,6 +13,7 @@ return [
         'children' => 'আমার সন্তান',
         'attendance' => 'হাজিরা',
         'students' => 'শিক্ষার্থী তালিকা',
+        'certificates' => 'সনদপত্র',
         'fees' => 'ফি ও আদায়',
         'exams' => 'পরীক্ষা ও ফলাফল',
         'accounts' => 'হিসাব',

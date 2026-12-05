@@ -13,8 +13,8 @@ test('login screen can be rendered', function (): void {
     $response = $this->get('/login');
 
     $response->assertOk()
-        ->assertSee('কেসিএএম')
-        ->assertSee('লগইন');
+        ->assertSee('KCAM')
+        ->assertSee('Log in');
 });
 
 test('users can authenticate using the login screen with email or phone', function (): void {

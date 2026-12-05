@@ -6,8 +6,14 @@
             <h1 class="text-xl md:text-2xl font-bold text-slate-900">{{ app()->isLocale('bn') ? ($student->name_bn ?? $student->name) : $student->name }}</h1>
             <p class="text-xs md:text-sm text-slate-500 mt-1">{{ $student->name }} | {{ $student->student_code }}</p>
         </div>
-        <div class="flex gap-2">
+        <div class="flex flex-wrap gap-2">
             <x-button :href="route('students.index')" variant="secondary">← {{ __('students.show.list') }}</x-button>
+            @if (config('kcam.modules.exams') && auth()->user()->can('view-exams'))
+                <x-button :href="route('students.transcript.show', $student)" variant="secondary">{{ __('students.show.transcript') }}</x-button>
+            @endif
+            @can('create-students')
+                <x-button :href="route('certificates.index', ['student_id' => $student->id])" variant="secondary">{{ __('students.show.certificates') }}</x-button>
+            @endcan
             @can('edit-students')
                 <x-button :href="route('students.edit', $student)" variant="primary">{{ __('students.show.edit') }}</x-button>
             @endcan

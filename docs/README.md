@@ -49,6 +49,7 @@ Each page covers one product area or cross-cutting concern: what it does, the ro
 - [Security and privacy](security-and-privacy.md): authentication, rate limits, headers, personal data handling
 - [Dashboards](dashboards.md): the role-based home pages and their figures
 - [Students](students.md): admission, profiles, guardians, photos and NID scans
+- [Users, profiles and school settings](users-and-profiles.md): profile page for every role, owner user management, school settings and logo
 - [Portal](portal.md): the read-only parent portal
 - [Fees and payments](fees-and-payments.md): fee structures, invoices, discounts, collection and receipts
 - [Accounts](accounts.md): expenses, the monthly summary and the daily cash book

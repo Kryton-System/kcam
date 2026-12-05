@@ -5,7 +5,7 @@ declare(strict_types=1);
 use App\Support\Helpers\LocaleFormat;
 
 afterEach(function (): void {
-    app()->setLocale('bn');
+    app()->setLocale('en');
 });
 
 test('digits follow the Bangla locale', function (): void {

@@ -11,6 +11,7 @@ Most small schools still keep registers, receipt books and fee dues in notebooks
 | Area | What it does | Status |
 |---|---|---|
 | Accounts and roles | Sign-in, owner, accountant, teacher and parent roles, checked on every route. Public school sign-up is closed in single-school mode | Available |
+| Users and profiles | Profile page with photo and password change for every role. Owner adds, edits, disables and resets teacher, accountant and parent logins, and edits school details and logo | Available |
 | Students | Admission with BDRIS birth registration number, student photo and guardian NID scans, edit, search, filters, profile | Available |
 | Attendance | Daily attendance by class and section | Available |
 | Fees and payments | Monthly invoices, discounts, collection with duplicate protection, numbered receipts | Available. Invoice generation has no screen or schedule yet |

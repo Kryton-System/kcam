@@ -90,6 +90,8 @@ return [
     'show' => [
         'list' => 'তালিকা',
         'edit' => 'সম্পাদনা',
+        'transcript' => 'ট্রান্সক্রিপ্ট',
+        'certificates' => 'সনদপত্র',
         'section_student' => 'শিক্ষার্থী',
         'section_guardian' => 'অভিভাবক',
         'no_photo' => 'ছবি নেই',

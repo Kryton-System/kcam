@@ -70,6 +70,8 @@ class FeeController extends Controller
             throw ValidationException::withMessages(['amount' => $exception->getMessage()]);
         }
 
-        return back()->with('success', __('fees.flash.collected', ['serial' => $receipt->serial_no]));
+        return back()
+            ->with('success', __('fees.flash.collected', ['serial' => $receipt->serial_no]))
+            ->with('receipt_url', route('fees.receipts.show', ['receipt' => $receipt, 'print' => 1]));
     }
 }

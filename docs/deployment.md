@@ -1,6 +1,6 @@
 # Deployment
 
-KCAM is sold as one install per school. Each install runs in `KCAM_MODE=single`, serves one school, and has its own database, private uploads and `.env`. This page is the production checklist, the deploy steps, and the operating notes for backups, storage, sessions and HTTPS. The repository has no deployment automation, no CI workflow and no scheduled tasks, so every step below is manual.
+KCAM is sold as one install per school. Each install runs in `KCAM_MODE=single`, serves one school, and has its own database, private uploads and `.env`. This page is the production checklist, the deploy steps, and the operating notes for backups, storage, sessions and HTTPS. The repository has no CI workflow and no scheduled tasks. The one automated path is the Hostinger sync script, described in [Hostinger sync](#hostinger-sync). Everything else below is manual.
 
 ## Production checklist
 
@@ -72,6 +72,38 @@ Notes on each step:
 - `route:cache` has to serialize the one closure route in `routes/web.php` (the `/` home route). Laravel supports this by serializing the closure as an unsigned closure, but this app has not been tested with it. Run it on staging first. Converting that route to an invokable controller removes the question.
 - Do not run `php artisan db:seed` in production. The demo seeder skips itself outside `local` and `testing`, but the seeder still logs a warning each time.
 
+### Hostinger sync
+
+`scripts/sync-hostinger.sh` deploys the committed `HEAD` to the Hostinger install over SSH.
+
+```bash
+scripts/sync-hostinger.sh --dry-run
+```
+
+```bash
+scripts/sync-hostinger.sh --migrate
+```
+
+- It reads the SSH host, user, key, web root and domain from `~/.config/kcam-deploy/hostinger.env` (template in `deploy/hostinger.env.example`). Passwords in that file are never read. Never commit the filled file.
+- It builds a `git archive` of `HEAD`, so uncommitted changes are reported and left out. Commit first.
+- It uploads with `rsync --delete`, but never touches `.env`, the root `.htaccess`, `storage/`, `vendor/` or `bootstrap/cache/`.
+- It then runs `composer install --no-dev` and refreshes the config, route and view caches with the server PHP (`/opt/alt/php84/usr/bin/php`).
+- `--migrate` also runs `php artisan migrate --force`. `--dry-run` shows the changes and touches nothing.
+- After a release that adds permissions, run `php artisan db:seed --class=RoleAndPermissionSeeder --force` on the server. The role seeder is safe to run again.
+- Check `/health` afterwards.
+
+### Demo install
+
+A demo site can load a full fictional school year (256 students, fees, receipts, attendance, three exams, certificates, payroll, expenses, transport and inventory) with `DemoSchoolSeeder`. Every demo login uses the password `password`, so never do this on a real school's install.
+
+```bash
+KCAM_DEMO_SEED=true php artisan db:seed --class=DemoSchoolSeeder --force
+```
+
+Run `php artisan config:clear` first if the config is cached, and `php artisan config:cache` afterwards. Demo logins: `owner@kcam.test`, `teacher@kcam.test`, `accountant@kcam.test`, `parent@kcam.test`.
+
+Servers without Chrome or Chromium (such as Hostinger shared hosting) cannot render PDFs on the server. With `KCAM_PDF_DRIVER=auto` (default) or `print`, the PDF buttons open the document ready to print, and the browser saves it as a PDF with Bangla text intact.
+
 ### First install
 
 ```bash
@@ -95,6 +127,8 @@ Student photos and guardian NID scans are personal data. They live on the privat
 | Upload | Path pattern | Served by |
 |---|---|---|
 | Student photo | `storage/app/private/students/<school_id>/photo/` | `students.photo` route (permission `view-students`) |
+| User photo | `storage/app/private/avatars/<school_id>/` | `profile.avatar` route (same school) |
+| School logo | `storage/app/private/schools/<school_id>/logo/` | `settings.logo` route (same school) |
 | Guardian NID front or back | `storage/app/private/students/<school_id>/guardian-nid/` | `students.guardian-nid` route (permission `view-students`) |
 
 Rules for the server:
@@ -142,7 +176,7 @@ mysqldump --single-transaction --routines -u DB_USERNAME -p DB_DATABASE > kcam-$
 
 ## Limitations
 
-- No deployment automation, CI workflow or server template is in the repository.
+- No CI workflow or server template is in the repository. Only the Hostinger sync script is automated.
 - Trusted proxies are not configured (see above). Behind a reverse proxy, HSTS detection and per-IP login throttling are wrong until you configure them.
 - `SESSION_SECURE_COOKIE` is not set by default, and `.env.example` sets `APP_DEBUG=true` and `LOG_LEVEL=debug`. Change them on every production install.
 - NID numbers (`guardians.nid`) are stored as plain text, and uploaded files are not encrypted at rest. Protection relies on the server's file permissions and access control.

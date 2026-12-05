@@ -5,7 +5,7 @@
     { "src": "/public/**", "use": "@vercel/static" }
   ],
   "routes": [
-    { "src": "/(build|fonts)/(.*)", "dest": "/public/$1/$2" },
+    { "src": "/(build|fonts|images)/(.*)", "dest": "/public/$1/$2" },
     { "src": "/(favicon\\.ico|manifest\\.json|sw\\.js|robots\\.txt)", "dest": "/public/$1" },
     { "src": "/(.*)", "dest": "/api/index.php" }
   ],

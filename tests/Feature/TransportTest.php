@@ -142,7 +142,7 @@ test('owner creates a route with stops and a vehicle', function (): void {
     $owner = schoolUser(UserRole::Owner);
     $vehicle = CurrentSchool::runAs($owner->school_id, fn () => TransportVehicle::factory()->create(['school_id' => $owner->school_id]));
 
-    $this->actingAs($owner)->get(route('transport.routes.create'))->assertOk()->assertSee('রুট');
+    $this->actingAs($owner)->get(route('transport.routes.create'))->assertOk()->assertSee('Route');
     $this->actingAs($owner)->post(route('transport.routes.store'), [
         'name' => 'Mirpur Line', 'name_bn' => 'মিরপুর লাইন', 'stops' => "Mirpur 10\nPallabi", 'vehicle_id' => $vehicle->id,
     ])->assertRedirect();
@@ -304,7 +304,7 @@ test('roster shows riders, seats and the monthly total', function (): void {
     $name = CurrentSchool::runAs($owner->school_id, fn () => $enrollment->student->name_bn ?? $enrollment->student->name);
 
     $this->actingAs($owner)->get(route('transport.routes.show', $route))
-        ->assertOk()->assertSee($name)->assertSee('৮০০.৫০')->assertSee('১ / ৫');
+        ->assertOk()->assertSee($name)->assertSee('800.50')->assertSee('1 / 5');
     $this->actingAs($owner)->get(route('transport.index'))->assertOk()->assertSee($route->name_bn);
 });
 
@@ -473,8 +473,8 @@ test('owner sees per student fees on the roster and print sheet', function (): v
         'school_id' => $owner->school_id, 'route_id' => $route->id, 'enrollment_id' => $enrollment->id, 'monthly_fee' => 80050,
     ]));
 
-    $this->actingAs($owner)->get(route('transport.routes.show', $route))->assertOk()->assertSee('৮০০.৫০');
-    $this->actingAs($owner)->get(route('transport.routes.print', $route))->assertOk()->assertSee('৮০০.৫০');
+    $this->actingAs($owner)->get(route('transport.routes.show', $route))->assertOk()->assertSee('800.50');
+    $this->actingAs($owner)->get(route('transport.routes.print', $route))->assertOk()->assertSee('800.50');
 });
 
 test('a monthly fee above the storable limit is a validation error', function (string $fee): void {

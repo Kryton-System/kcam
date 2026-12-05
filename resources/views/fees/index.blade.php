@@ -14,6 +14,13 @@
         </div>
     </x-slot:header>
 
+    @if (session('receipt_url'))
+        <div class="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-900">
+            <span>{{ __('fees.index.receipt_ready') }}</span>
+            <x-button :href="session('receipt_url')" target="_blank">{{ __('fees.index.print_receipt') }}</x-button>
+        </div>
+    @endif
+
     <x-card class="mb-6">
         <form method="GET" action="{{ route('fees.index') }}" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <x-input name="search" :placeholder="__('fees.index.search_placeholder')" :value="request('search')" />
@@ -85,7 +92,7 @@
     <x-card :title="__('fees.index.recent_receipts')">
         @forelse ($recentReceipts as $receipt)
             <div class="py-2 flex justify-between text-sm border-b border-slate-100 last:border-0">
-                <span class="font-mono">{{ $receipt->serial_no }}</span>
+                <a href="{{ route('fees.receipts.show', $receipt) }}" target="_blank" class="font-mono text-emerald-700 font-semibold hover:underline">{{ $receipt->serial_no }}</a>
                 <span>{{ $receipt->payment->invoice->student->name_bn ?? $receipt->payment->invoice->student->name }}</span>
                 <span class="font-semibold">{{ \App\Support\Helpers\LocaleFormat::taka($receipt->payment->amount, true) }}</span>
             </div>

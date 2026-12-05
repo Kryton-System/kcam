@@ -24,15 +24,16 @@ Source: `app/Support/Enums/UserRole.php`. Labels come from `lang/en/enums.php` a
 - The owner account is created by `App\Domain\School\Actions\SetupSchoolAction`, in one of two ways:
   - Single mode (`KCAM_MODE` unset or `single`, the default in `config/kcam.php`): run `php artisan kcam:install`. The command refuses to run when a school already exists. It seeds `RoleAndPermissionSeeder` first, then creates the school and owner.
   - Multi mode: public registration at `GET /register` and `POST /register` (`RegisteredSchoolController`; the POST is throttled to 5 requests per minute). In single mode both routes return 404.
-- Teacher, accountant and parent accounts have no creation screen. `routes/web.php` has no user management route. The only other code that creates users is `DemoSchoolSeeder`, which runs in the `local` and `testing` environments only.
+- Teacher, accountant and parent accounts are created by the owner on the Users page (`/users`, permission `manage-users`). See [Users, profiles and school settings](users-and-profiles.md). `DemoSchoolSeeder` also creates users in the `local` and `testing` environments.
 - `Staff` has a `user_id` column and a `user()` relation, but no code writes it. Staff records are not linked to login accounts.
-- Changing a user's role has no screen. It needs code or a database change, after which the `saved` hook syncs the Spatie role.
+- The owner can change a teacher, accountant or parent login's role on the Users page, and the `saved` hook syncs the Spatie role. Owner logins cannot be changed there.
+- A login with `users.is_active` false cannot sign in, and `EnsureUserIsActive` signs it out on its next request.
 
 ## Permission gates
 
 No `Gate::define`, `Gate::policy` or policy class exists in `app/`, `bootstrap/`, `routes/` or `config/`. Every `can:` name is a Spatie permission name, and it is defined as a row in `database/seeders/RoleAndPermissionSeeder.php`. Spatie's `registerPermissions()` in `vendor/spatie/laravel-permission/src/PermissionRegistrar.php` adds a `Gate::before` callback that calls `checkPermissionTo()` for the user, and `permission.register_permission_check_method` (default true) turns that on. A permission name that is not in the database is treated as a denial (403), not an error. Super admin holds every permission except `view-portal` through its role, so the same check passes for it.
 
-The seeder (`database/seeders/RoleAndPermissionSeeder.php`) defines 37 permissions. Seventeen are used by routes, requests or views, listed below.
+The seeder (`database/seeders/RoleAndPermissionSeeder.php`) defines 38 permissions. Nineteen are used by routes, requests or views, listed below.
 
 | Permission | Routes (`routes/web.php`) | Also checked in |
 |---|---|---|
@@ -52,15 +53,17 @@ The seeder (`database/seeders/RoleAndPermissionSeeder.php`) defines 37 permissio
 | `manage-staff` | `GET/POST /staff`, `GET /staff/create`, `GET /staff/{staff}/edit`, `PUT /staff/{staff}` | `StoreStaffRequest` |
 | `manage-payroll` | `GET /payroll`, `POST /payroll/generate`, `GET /payroll/{payslip}`, `PUT /payroll/{payslip}`, `POST /payroll/{payslip}/pay` | `IndexPayrollRequest`, `GeneratePayrollRequest`, `UpdatePayslipRequest` |
 | `view-transport` | `GET /transport`, `GET /transport/routes/{transportRoute}`, `GET /transport/routes/{transportRoute}/print` | `transport/index.blade.php` and `transport/show.blade.php` use `manage-transport` for the manage buttons |
+| `manage-users` | `/users` and every route under it | `SaveUserRequest`, `ResetUserPasswordRequest`; sidebar Users link, owner dashboard quick action |
+| `manage-school` | `GET /settings`, `PUT /settings` | `UpdateSchoolSettingsRequest`; sidebar Settings link, owner dashboard quick action |
 | `manage-transport` | route create, store, edit, update, assign, unassign; vehicle create, store, edit, update | `SaveRouteRequest`, `SaveVehicleRequest`, `AssignStudentRequest`; `TransportController::show` loads the candidate list only for managers |
 
 The route groups also carry a module middleware (`module:students`, `module:fees` and so on). See [Module toggles](#module-toggles).
 
 ### Seeded but unused permissions
 
-These 20 permissions exist in the seeder but no route, FormRequest, view or controller checks them. Treat them as reserved until a feature uses them.
+These 19 permissions exist in the seeder but no route, FormRequest, view or controller checks them. Treat them as reserved until a feature uses them.
 
-`manage-school`, `manage-academic-years`, `manage-classes`, `manage-subjects`, `delete-students`, `export-students`, `import-students`, `view-attendance`, `edit-attendance`, `view-fees`, `manage-fee-structure`, `generate-invoices`, `reverse-receipts`, `view-financial-reports`, `manage-exams`, `publish-results`, `send-sms`, `view-sms-logs`, `view-audit-logs`, `manage-subscriptions`
+`manage-academic-years`, `manage-classes`, `manage-subjects`, `delete-students`, `export-students`, `import-students`, `view-attendance`, `edit-attendance`, `view-fees`, `manage-fee-structure`, `generate-invoices`, `reverse-receipts`, `view-financial-reports`, `manage-exams`, `publish-results`, `send-sms`, `view-sms-logs`, `view-audit-logs`, `manage-subscriptions`
 
 ## Role by capability
 
@@ -89,6 +92,9 @@ Yes means the role can use the feature. Read means view only. Own children means
 | Notices: read | Yes | Yes | Yes | Yes (all notices, see [Limitations](#limitations-and-open-questions)) | `view-notices` |
 | Notices: send | Yes | Yes | No | No | `send-notices` |
 | Parent portal | No | No | No | Yes | `view-portal` |
+| Own profile, photo and password | Yes | Yes | Yes | Yes | signed in |
+| School logins: add, edit, disable, reset password | Yes | No | No | No | `manage-users` |
+| School settings and logo | Yes | No | No | No | `manage-school` |
 
 Super admin is not in the table. The seeder gives it every permission except `view-portal` (`RoleAndPermissionSeeder`, `Permission::where('name', '!=', 'view-portal')`). It has no school, so school routes need a school context that it does not have. See [Security and privacy](security-and-privacy.md#school-isolation).
 
@@ -171,9 +177,9 @@ A typo in a permission name denies every user, including super admin, with 403. 
 - Notices: `NoticeController::index()` returns every notice in the school to any role with `view-notices`. The parent role has that permission (`AuthorizationTest` expects 200 for parents), so parents can see notices aimed at `teachers` and at other classes. The portal filters notices for parents, but `/notices` does not. Confirm intent.
 - NID and birth registration data: teachers and accountants can see guardian NID numbers, NID scans and the BDRIS birth registration number, because those pages use `view-students` with no further check. Confirm intent.
 - Super admin has permissions but no screens, and school routes fail for it (see [Security and privacy](security-and-privacy.md#school-isolation)).
-- No user management: the app cannot create teacher, accountant or parent accounts or change a role. `Staff.user_id` is never written.
+- The owner login cannot be changed from the app, and `Staff.user_id` is never written.
 - No exam publishing: no route or action sets `exams.published_at`, so published results and the marks lock only work when the value is set outside the app. This also leaves `publish-results` unused.
 - Invoice generation has no route or console command. `GenerateMonthlyInvoicesAction` is called only from tests.
 - Menu visibility uses role strings in `app-layout.blade.php`, so changing a role's permissions does not change the menu.
-- Twenty seeded permissions are not checked anywhere (listed above).
+- Nineteen seeded permissions are not checked anywhere (listed above).
 - Role and permission changes are not audited. The app has no screen for them, and the seeder writes no activity log rows.

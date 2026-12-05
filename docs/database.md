@@ -60,7 +60,7 @@ Every domain table has a `school_id` foreign key to `schools`, with `cascadeOnDe
 
 | Table | Purpose | Key columns and constraints |
 |---|---|---|
-| `users` | Login accounts | `school_id`, `name`, `email` (unique), `mobile` (unique, nullable), `role` (default `parent`), `password`, `email_verified_at` |
+| `users` | Login accounts | `school_id`, `name`, `email` (unique), `mobile` (unique, nullable), `role` (default `parent`), `password`, `email_verified_at`, `avatar` (path), `is_active` (default true), `last_login_at` |
 | `password_reset_tokens`, `sessions`, `cache`, `cache_locks`, `jobs`, `job_batches`, `failed_jobs` | Framework tables for reset, sessions, cache, queues | Standard Laravel columns |
 | `roles`, `permissions`, `model_has_roles`, `model_has_permissions`, `role_has_permissions` | spatie/laravel-permission, names set in `config/permission.php` | `unique(name, guard_name)`, teams disabled |
 | `activity_log` | spatie/laravel-activitylog | `log_name`, `description`, `subject` and `causer` morphs, `event`, `properties`. No screen reads it. |
@@ -69,7 +69,7 @@ Every domain table has a `school_id` foreign key to `schools`, with `cascadeOnDe
 
 | Table | Purpose | Key columns and constraints |
 |---|---|---|
-| `schools` | One row per school (soft deletes) | `name`, `name_bn`, `eiin`, `phone`, `email`, `address`, `plan_id`, `status`, `settings` (JSON) |
+| `schools` | One row per school (soft deletes) | `name`, `name_bn`, `eiin`, `phone`, `email`, `address`, `logo` (path), `plan_id`, `status`, `settings` (JSON) |
 | `academic_years` | Academic years | `name`, `starts_on`, `ends_on`, `is_current`. `unique(school_id, name)` |
 | `classes` | Classes | `name`, `name_bn`, `numeric_name`, `order`. `unique(school_id, name)` |
 | `sections` | Sections within a class | `name`, `name_bn`. `unique(class_id, name)` |

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 return [
     'index' => [
+        'receipt_ready' => 'A receipt is ready for this payment.',
+        'print_receipt' => 'Print receipt',
         'title' => 'Fee collection',
         'heading' => 'Fees and dues',
         'subheading' => 'View outstanding invoices and collect fees',

@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 return [
     'index' => [
+        'receipt_ready' => 'এই পরিশোধের রসিদ তৈরি হয়েছে।',
+        'print_receipt' => 'রসিদ প্রিন্ট করুন',
         'title' => 'ফি আদায়',
         'heading' => 'ফি ও বকেয়া',
         'subheading' => 'বকেয়া চালান দেখুন ও ফি আদায় করুন',

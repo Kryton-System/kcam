@@ -28,6 +28,7 @@ return [
         'receipts' => 'রসিদ',
         'no_receipts' => 'কোনো রসিদ নেই',
         'results' => 'ফলাফল',
+        'download_transcript' => 'ট্রান্সক্রিপ্ট পিডিএফ ডাউনলোড',
         'no_results' => 'কোনো প্রকাশিত ফলাফল নেই',
         'notices' => 'বিজ্ঞপ্তি',
         'no_notices' => 'কোনো বিজ্ঞপ্তি নেই',

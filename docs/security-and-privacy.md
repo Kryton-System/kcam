@@ -52,6 +52,7 @@ Source: `app/Http/Controllers/Auth/AuthenticatedSessionController.php`, `Registe
 
 - Routes: `GET /login`, `POST /login` (guest middleware), `POST /logout` (auth middleware). There is no `GET /logout`.
 - The login field accepts an email address or a Bangladesh mobile number. The lookup is `email = login OR mobile = canonicalMobile(login)`.
+- A login with `users.is_active` false is refused with the `auth.inactive` message, and `EnsureUserIsActive` signs out a disabled user on the next request. A successful login sets `users.last_login_at`.
 - For an unknown login, the controller still runs one password check against a dummy hash, so response time does not reveal whether the account exists. Both failure cases return the same `auth.failed` message.
 - Throttling has two layers:
   - Route: `POST /login` is limited to 20 requests per minute (`throttle:20,1`).
