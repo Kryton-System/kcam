@@ -230,4 +230,9 @@ return [
         'status' => 'System Status',
         'back_to_top' => 'Back to top',
     ],
+    'screens' => [
+        'heading' => 'See the real app',
+        'subheading' => 'Screenshots from the demo school with 256 students. All names and numbers are fictional.',
+        'all' => 'See all features',
+    ],
 ];

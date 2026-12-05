@@ -9,7 +9,7 @@ test('guests visiting the home page see the school landing page in English witho
         ->assertOk()
         ->assertSee('lang="en"', false)
         ->assertSee(__('home.hero.heading'))
-        ->assertSee('images/hero-school.svg')
+        ->assertSee('images/features/dashboards.webp')
         ->assertSee(route('login'))
         ->assertDontSee('id="pricing"', false)
         ->assertDontSee('BDT 600')
