@@ -53,11 +53,34 @@
             </div>
         </section>
 
+        <section class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 sm:pt-16">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-5 items-end">
+                <figure class="lg:col-span-2 rounded-2xl overflow-hidden border border-slate-200 shadow-lg bg-white">
+                    <div class="flex items-center gap-1.5 px-4 py-2.5 bg-slate-100 border-b border-slate-200">
+                        <span class="w-2.5 h-2.5 rounded-full bg-slate-300"></span><span class="w-2.5 h-2.5 rounded-full bg-slate-300"></span><span class="w-2.5 h-2.5 rounded-full bg-slate-300"></span>
+                        <span class="ml-3 text-[11px] text-slate-500">{{ __('features.shot_dashboard') }}</span>
+                    </div>
+                    <img src="{{ asset('images/features/dashboards.webp') }}" alt="{{ __('features.shot_dashboard') }}" class="w-full">
+                </figure>
+                <figure class="hidden lg:block rounded-[2rem] overflow-hidden border-8 border-slate-900 shadow-lg bg-white max-w-[260px] mx-auto">
+                    <img src="{{ asset('images/features/platform.webp') }}" alt="{{ __('features.shot_mobile') }}" class="w-full">
+                </figure>
+            </div>
+            <p class="mt-4 text-center text-xs text-slate-500">{{ __('features.shot_note') }}</p>
+        </section>
+
         <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
             <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
                 @foreach ($groups as $key => $group)
                     @php $soon = $group['soon'] ?? []; @endphp
-                    <article id="{{ $key }}" class="scroll-mt-24 rounded-2xl bg-white border border-slate-200 p-6 shadow-xs hover:border-emerald-300 hover:shadow-sm transition">
+                    @php $shot = file_exists(public_path("images/features/{$key}.webp")) ? asset("images/features/{$key}.webp") : null; @endphp
+                    <article id="{{ $key }}" class="scroll-mt-24 rounded-2xl bg-white border border-slate-200 overflow-hidden shadow-xs hover:border-emerald-300 hover:shadow-md transition flex flex-col">
+                        @if ($shot)
+                            <a href="{{ $shot }}" target="_blank" class="block bg-slate-100 border-b border-slate-200 aspect-[16/10] overflow-hidden group">
+                                <img src="{{ $shot }}" alt="{{ __('features.screenshot_of', ['area' => $group['title']]) }}" loading="lazy" class="w-full h-full object-cover object-left-top transition-transform duration-300 group-hover:scale-[1.03]">
+                            </a>
+                        @endif
+                        <div class="p-6">
                         <div class="flex items-center gap-3">
                             <span class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center font-bold">{{ $loop->iteration }}</span>
                             <h2 class="text-lg font-bold text-slate-900">{{ $group['title'] }}</h2>
@@ -76,9 +99,16 @@
                                 </li>
                             @endforeach
                         </ul>
+                        </div>
                     </article>
                 @endforeach
             </div>
+        </section>
+
+        <section class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 pb-14">
+            <h2 class="text-2xl font-bold text-slate-900 text-center">{{ __('features.receipt_heading') }}</h2>
+            <p class="mt-2 text-center text-sm text-slate-600">{{ __('features.receipt_body') }}</p>
+            <img src="{{ asset('images/features/receipt.webp') }}" alt="{{ __('features.receipt_heading') }}" loading="lazy" class="mt-6 w-full rounded-2xl border border-slate-200 shadow-md">
         </section>
 
         <section class="bg-white border-y border-slate-200/80">

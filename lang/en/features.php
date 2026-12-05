@@ -13,6 +13,12 @@ return [
     'cta_body' => 'Sign in to the demo school with 256 students and a full year of fees, attendance and results.',
     'cta_login' => 'Open the demo',
     'cta_home' => 'Back to home',
+    'screenshot_of' => 'Screenshot of :area',
+    'shot_dashboard' => 'Owner dashboard',
+    'shot_mobile' => 'Parent portal on a phone',
+    'shot_note' => 'Screenshots from the demo school. All names and numbers are fictional.',
+    'receipt_heading' => 'A real money receipt',
+    'receipt_body' => 'Office and guardian copies on one A4 page, with the amount in words.',
     'soon' => 'Coming soon',
     'roles_heading' => 'Who uses what',
     'roles' => [
