@@ -53,6 +53,24 @@ class CertificateController extends Controller
         ]);
     }
 
+    /**
+     * A student's own certificate page: their certificates plus a form to issue another.
+     */
+    public function forStudent(Student $student): View
+    {
+        $student->load(['currentEnrollment.schoolClass', 'currentEnrollment.section']);
+
+        return view('students.certificates', [
+            'student' => $student,
+            'certificates' => Certificate::with(['academicYear', 'issuer'])
+                ->where('student_id', $student->id)
+                ->latest('issued_on')
+                ->latest('id')
+                ->get(),
+            'types' => CertificateType::cases(),
+        ]);
+    }
+
     public function store(StoreCertificateRequest $request, IssueCertificateAction $action): RedirectResponse
     {
         $validated = $request->validated();

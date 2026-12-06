@@ -75,4 +75,12 @@ return [
     'flash' => [
         'issued' => 'Certificate :serial issued.',
     ],
+
+    'student_page' => [
+        'back' => 'Back to student',
+        'subheading' => 'Certificates issued to this student',
+        'issue_title' => 'Issue a certificate for this student',
+        'list_title' => 'Issued certificates',
+        'class_none' => 'No class',
+    ],
 ];

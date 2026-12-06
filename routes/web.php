@@ -93,6 +93,7 @@ Route::middleware('auth')->group(function (): void {
         Route::get('/create', [StudentController::class, 'create'])->middleware('can:create-students')->name('create');
         Route::post('/', [StudentController::class, 'store'])->middleware('can:create-students')->name('store');
         Route::get('/{student}/photo', [StudentController::class, 'photo'])->middleware('can:view-students')->name('photo');
+        Route::get('/{student}/certificates', [CertificateController::class, 'forStudent'])->middleware('can:view-students')->name('certificates');
         Route::get('/{student}/guardian-nid/{side}', [StudentController::class, 'guardianNid'])
             ->whereIn('side', ['front', 'back'])
             ->middleware('can:view-students')

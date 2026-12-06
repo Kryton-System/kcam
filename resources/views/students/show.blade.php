@@ -11,9 +11,7 @@
             @if (config('kcam.modules.exams') && auth()->user()->can('view-exams'))
                 <x-button :href="route('students.transcript.show', $student)" variant="secondary">{{ __('students.show.transcript') }}</x-button>
             @endif
-            @can('create-students')
-                <x-button :href="route('certificates.index', ['student_id' => $student->id])" variant="secondary">{{ __('students.show.certificates') }}</x-button>
-            @endcan
+            <x-button :href="route('students.certificates', $student)" variant="secondary">{{ __('students.show.certificates') }}</x-button>
             @can('edit-students')
                 <x-button :href="route('students.edit', $student)" variant="primary">{{ __('students.show.edit') }}</x-button>
             @endcan
