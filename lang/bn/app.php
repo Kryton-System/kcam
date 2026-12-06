@@ -38,5 +38,6 @@ return [
         'payroll' => 'বেতন',
         'notices' => 'বিজ্ঞপ্তি',
         'transport' => 'পরিবহন',
+        'more' => 'আরও',
     ],
 ];

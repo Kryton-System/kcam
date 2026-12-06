@@ -22,3 +22,23 @@ test('the logo in the school workspace links to the dashboard', function (): voi
 
     expect($html)->toMatch(brandLinkPattern(route('dashboard')));
 });
+
+test('owners get a More menu so every admin module stays reachable on a phone', function (): void {
+    $owner = schoolUser(UserRole::Owner);
+
+    $this->actingAs($owner)->get(route('students.index'))
+        ->assertOk()
+        ->assertSee('id="mobile-more-menu"', false)
+        ->assertSee(route('transport.index'), false)
+        ->assertSee(route('payroll.index'), false);
+});
+
+test('teachers and accountants fit their tabs in the bottom nav without a More menu', function (): void {
+    $this->actingAs(schoolUser(UserRole::Teacher))->get(route('attendance.index'))
+        ->assertOk()
+        ->assertDontSee('id="mobile-more-menu"', false);
+
+    $this->actingAs(schoolUser(UserRole::Accountant))->get(route('accounts.index'))
+        ->assertOk()
+        ->assertDontSee('id="mobile-more-menu"', false);
+});

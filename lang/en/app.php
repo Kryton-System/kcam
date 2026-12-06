@@ -38,5 +38,6 @@ return [
         'payroll' => 'Payroll',
         'notices' => 'Notices',
         'transport' => 'Transport',
+        'more' => 'More',
     ],
 ];

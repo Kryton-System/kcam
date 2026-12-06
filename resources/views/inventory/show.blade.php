@@ -5,7 +5,7 @@
 
     <x-slot:header>
         <div>
-            <a href="{{ route('inventory.index') }}" class="text-xs text-emerald-700 hover:underline">&larr; {{ __('inventory.title') }}</a>
+            <a href="{{ route('inventory.index') }}" class="inline-flex min-h-[44px] items-center text-xs text-emerald-700 hover:underline">&larr; {{ __('inventory.title') }}</a>
             <h1 class="text-xl md:text-2xl font-bold text-slate-900 tracking-tight mt-1">{{ $item->name }}</h1>
             <p class="text-xs md:text-sm text-slate-500 mt-1">
                 {{ __('inventory.show.current_stock') }}: <span class="font-semibold text-slate-900">{{ $stock }} {{ $item->unit }}</span>

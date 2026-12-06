@@ -296,100 +296,123 @@
         </div>
     </main>
 
-    <!-- Mobile Bottom Navigation (Role-based, min 48px touch targets) -->
-    <nav class="md:hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 z-30 flex items-center justify-around h-16 px-1 safe-area-bottom">
-        <a href="{{ route('dashboard') }}" class="flex-1 flex flex-col items-center justify-center py-1 touch-target {{ request()->routeIs('dashboard') ? 'text-emerald-700 font-bold' : 'text-slate-500' }}">
-            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
-            </svg>
-            <span class="text-[11px] mt-1">{{ __('app.short.home') }}</span>
-        </a>
+    <!-- Mobile Bottom Navigation: four primary tabs plus "More" when a role has more than five -->
+    @php
+        $mobileNavItems = collect([
+            [
+                'href' => route('dashboard'),
+                'label' => __('app.short.home'),
+                'active' => request()->routeIs('dashboard'),
+                'show' => true,
+                'icon' => 'M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6',
+            ],
+            [
+                'href' => route('portal.index'),
+                'label' => __('app.short.children'),
+                'active' => request()->routeIs('portal.*'),
+                'show' => $role === 'parent' && config('kcam.modules.portal'),
+                'icon' => 'M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z',
+            ],
+            [
+                'href' => route('attendance.index'),
+                'label' => __('app.short.attendance'),
+                'active' => request()->routeIs('attendance.*'),
+                'show' => in_array($role, ['owner', 'teacher'], true) && config('kcam.modules.attendance'),
+                'icon' => 'M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4',
+            ],
+            [
+                'href' => route('students.index'),
+                'label' => __('app.short.students'),
+                'active' => request()->routeIs('students.*'),
+                'show' => in_array($role, ['owner', 'teacher'], true) && config('kcam.modules.students'),
+                'icon' => 'M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z',
+            ],
+            [
+                'href' => route('fees.index'),
+                'label' => __('app.short.fees'),
+                'active' => request()->routeIs('fees.*'),
+                'show' => in_array($role, ['owner', 'accountant'], true) && config('kcam.modules.fees'),
+                'icon' => 'M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z',
+            ],
+            [
+                'href' => route('accounts.index'),
+                'label' => __('app.short.accounts'),
+                'active' => request()->routeIs('accounts.*'),
+                'show' => in_array($role, ['owner', 'accountant'], true) && config('kcam.modules.accounts'),
+                'icon' => 'M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z',
+            ],
+            [
+                'href' => route('inventory.index'),
+                'label' => __('app.short.stock'),
+                'active' => request()->routeIs('inventory.*'),
+                'show' => in_array($role, ['owner', 'accountant'], true) && config('kcam.modules.inventory'),
+                'icon' => 'M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4',
+            ],
+            [
+                'href' => route('payroll.index'),
+                'label' => __('app.short.payroll'),
+                'active' => request()->routeIs('payroll.*', 'staff.*'),
+                'show' => $role === 'owner' && config('kcam.modules.payroll'),
+                'icon' => 'M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z',
+            ],
+            [
+                'href' => route('notices.index'),
+                'label' => __('app.short.notices'),
+                'active' => request()->routeIs('notices.*'),
+                'show' => (bool) config('kcam.modules.notices'),
+                'icon' => 'M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9',
+            ],
+            [
+                'href' => route('transport.index'),
+                'label' => __('app.short.transport'),
+                'active' => request()->routeIs('transport.*'),
+                'show' => in_array($role, ['owner', 'teacher'], true) && config('kcam.modules.transport'),
+                'icon' => 'M8 17a2 2 0 11-4 0 2 2 0 014 0zm12 0a2 2 0 11-4 0 2 2 0 014 0zM3 13V6a1 1 0 011-1h11a1 1 0 011 1v7M16 8h3l2 3v4h-2M3 13h13',
+            ],
+        ])->filter(fn (array $item): bool => $item['show'])->values();
 
-        @if ($role === 'parent' && config('kcam.modules.portal'))
-            <a href="{{ route('portal.index') }}" class="flex-1 flex flex-col items-center justify-center py-1 touch-target {{ request()->routeIs('portal.*') ? 'text-emerald-700 font-bold' : 'text-slate-500' }}">
-                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
-                </svg>
-                <span class="text-[11px] mt-1">{{ __('app.short.children') }}</span>
-            </a>
+        $hasMoreMenu = $mobileNavItems->count() > 5;
+        $primaryNavItems = $hasMoreMenu ? $mobileNavItems->take(4) : $mobileNavItems;
+        $moreNavItems = $hasMoreMenu ? $mobileNavItems->slice(4)->values() : collect();
+        $moreNavActive = $moreNavItems->contains(fn (array $item): bool => $item['active']);
+    @endphp
+
+    <div x-data="{ moreOpen: false }" @keydown.escape.window="moreOpen = false">
+        @if ($hasMoreMenu)
+            <div x-show="moreOpen" x-transition.opacity style="display: none" class="md:hidden fixed inset-0 z-30 bg-slate-900/40" @click="moreOpen = false" aria-hidden="true"></div>
+
+            <div id="mobile-more-menu" x-show="moreOpen" x-transition style="display: none" class="md:hidden fixed inset-x-0 bottom-16 z-40 grid grid-cols-4 gap-2 rounded-t-2xl border-t border-slate-200 bg-white px-3 pt-3 pb-4">
+                @foreach ($moreNavItems as $item)
+                    <a href="{{ $item['href'] }}" class="flex min-h-[64px] flex-col items-center justify-center gap-1 rounded-xl px-1 text-center {{ $item['active'] ? 'bg-emerald-50 text-emerald-700 font-bold' : 'text-slate-600 hover:bg-slate-50' }}" @if ($item['active']) aria-current="page" @endif>
+                        <svg class="h-6 w-6 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="{{ $item['icon'] }}" />
+                        </svg>
+                        <span class="text-xs leading-tight">{{ $item['label'] }}</span>
+                    </a>
+                @endforeach
+            </div>
         @endif
 
-        @if ($role === 'owner' || $role === 'teacher')
-            @if (config('kcam.modules.attendance'))
-            <a href="{{ route('attendance.index') }}" class="flex-1 flex flex-col items-center justify-center py-1 touch-target {{ request()->routeIs('attendance.*') ? 'text-emerald-700 font-bold' : 'text-slate-500' }}">
-                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
-                </svg>
-                <span class="text-[11px] mt-1">{{ __('app.short.attendance') }}</span>
-            </a>
+        <nav class="md:hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 z-30 flex items-stretch h-16 px-1 safe-area-bottom">
+            @foreach ($primaryNavItems as $item)
+                <a href="{{ $item['href'] }}" class="flex min-w-0 flex-1 flex-col items-center justify-center py-1 min-h-[48px] {{ $item['active'] ? 'text-emerald-700 font-bold' : 'text-slate-500' }}" @if ($item['active']) aria-current="page" @endif>
+                    <svg class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="{{ $item['icon'] }}" />
+                    </svg>
+                    <span class="mt-1 max-w-full truncate text-[11px] leading-tight">{{ $item['label'] }}</span>
+                </a>
+            @endforeach
+
+            @if ($hasMoreMenu)
+                <button type="button" class="flex min-w-0 flex-1 flex-col items-center justify-center py-1 min-h-[48px] {{ $moreNavActive ? 'text-emerald-700 font-bold' : 'text-slate-500' }}" @click="moreOpen = !moreOpen" :aria-expanded="moreOpen ? 'true' : 'false'" aria-controls="mobile-more-menu">
+                    <svg class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 12h.01M12 12h.01M19 12h.01" />
+                    </svg>
+                    <span class="mt-1 max-w-full truncate text-[11px] leading-tight">{{ __('app.short.more') }}</span>
+                </button>
             @endif
-
-            @if (config('kcam.modules.students'))
-            <a href="{{ route('students.index') }}" class="flex-1 flex flex-col items-center justify-center py-1 touch-target {{ request()->routeIs('students.*') ? 'text-emerald-700 font-bold' : 'text-slate-500' }}">
-                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
-                </svg>
-                <span class="text-[11px] mt-1">{{ __('app.short.students') }}</span>
-            </a>
-            @endif
-        @endif
-
-        @if ($role === 'owner' || $role === 'accountant')
-            @if (config('kcam.modules.fees'))
-            <a href="{{ route('fees.index') }}" class="flex-1 flex flex-col items-center justify-center py-1 touch-target {{ request()->routeIs('fees.*') ? 'text-emerald-700 font-bold' : 'text-slate-500' }}">
-                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z" />
-                </svg>
-                <span class="text-[11px] mt-1">{{ __('app.short.fees') }}</span>
-            </a>
-            @endif
-        @endif
-
-        @if (($role === 'owner' || $role === 'accountant') && config('kcam.modules.accounts'))
-        <a href="{{ route('accounts.index') }}" class="flex-1 flex flex-col items-center justify-center py-1 touch-target {{ request()->routeIs('accounts.*') ? 'text-emerald-700 font-bold' : 'text-slate-500' }}">
-            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
-            </svg>
-            <span class="text-[11px] mt-1">{{ __('app.short.accounts') }}</span>
-        </a>
-        @endif
-        @if ($role === 'owner' || $role === 'accountant')
-            @if (config('kcam.modules.inventory'))
-            <a href="{{ route('inventory.index') }}" class="flex-1 flex flex-col items-center justify-center py-1 touch-target {{ request()->routeIs('inventory.*') ? 'text-emerald-700 font-bold' : 'text-slate-500' }}">
-                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4" />
-                </svg>
-                <span class="text-[11px] mt-1">{{ __('app.short.stock') }}</span>
-            </a>
-            @endif
-        @endif
-        @if ($role === 'owner' && config('kcam.modules.payroll'))
-        <a href="{{ route('payroll.index') }}" class="flex-1 flex flex-col items-center justify-center py-1 touch-target {{ request()->routeIs('payroll.*', 'staff.*') ? 'text-emerald-700 font-bold' : 'text-slate-500' }}">
-            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-            <span class="text-[11px] mt-1">{{ __('app.short.payroll') }}</span>
-        </a>
-        @endif
-
-        @if (config('kcam.modules.notices'))
-        <a href="{{ route('notices.index') }}" class="flex-1 flex flex-col items-center justify-center py-1 touch-target {{ request()->routeIs('notices.*') ? 'text-emerald-700 font-bold' : 'text-slate-500' }}">
-            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
-            </svg>
-            <span class="text-[11px] mt-1">{{ __('app.short.notices') }}</span>
-        </a>
-        @endif
-
-        @if (($role === 'owner' || $role === 'teacher') && config('kcam.modules.transport'))
-        <a href="{{ route('transport.index') }}" class="flex-1 flex flex-col items-center justify-center py-1 touch-target {{ request()->routeIs('transport.*') ? 'text-emerald-700 font-bold' : 'text-slate-500' }}">
-            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 17a2 2 0 11-4 0 2 2 0 014 0zm12 0a2 2 0 11-4 0 2 2 0 014 0zM3 13V6a1 1 0 011-1h11a1 1 0 011 1v7M16 8h3l2 3v4h-2M3 13h13" />
-            </svg>
-            <span class="text-[11px] mt-1">{{ __('app.short.transport') }}</span>
-        </a>
-        @endif
-    </nav>
+        </nav>
+    </div>
 
     <!-- Global Toast Component -->
     <x-toast />

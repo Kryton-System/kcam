@@ -17,7 +17,7 @@
     .seal { width: 92px; height: 92px; border: 2px dashed #94a3b8; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 9px; color: #94a3b8; text-align: center; text-transform: uppercase; letter-spacing: 0.05em; }
     .verify { font-size: 9px; color: var(--muted); text-align: center; margin-top: 10px; }
     .toolbar { position: sticky; top: 0; display: flex; gap: 8px; justify-content: center; padding: 10px; background: #f1f5f9; border-bottom: 1px solid var(--line); font-family: sans-serif; }
-    .toolbar button, .toolbar a { border: 1px solid var(--ink); background: #fff; padding: 6px 14px; border-radius: 6px; font-size: 13px; cursor: pointer; color: var(--ink); text-decoration: none; }
+    .toolbar button, .toolbar a { border: 1px solid var(--ink); background: #fff; display: inline-flex; align-items: center; min-height: 44px; padding: 6px 16px; border-radius: 6px; font-size: 13px; cursor: pointer; color: var(--ink); text-decoration: none; }
     .toolbar button.primary { background: var(--brand); border-color: var(--brand); color: #fff; }
     @media print { .toolbar { display: none !important; } }
 </style>

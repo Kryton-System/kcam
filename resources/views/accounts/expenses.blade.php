@@ -72,7 +72,7 @@
                             @elseif ($canManage)
                                 <form method="POST" action="{{ route('accounts.expenses.void', $expense) }}" class="flex gap-2 items-center">
                                     @csrf
-                                    <input type="text" name="reason" required minlength="3" maxlength="255" placeholder="{{ __('accounts.expenses.reason') }}" aria-label="{{ __('accounts.expenses.reason') }}" class="rounded-lg border border-slate-300 px-2 py-2 text-sm">
+                                    <input type="text" name="reason" required minlength="3" maxlength="255" placeholder="{{ __('accounts.expenses.reason') }}" aria-label="{{ __('accounts.expenses.reason') }}" class="rounded-lg border border-slate-300 px-2 py-2 text-base sm:text-sm">
                                     <x-button type="submit" variant="danger" size="sm">{{ __('accounts.expenses.void') }}</x-button>
                                 </form>
                             @else

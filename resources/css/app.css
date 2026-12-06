@@ -90,4 +90,12 @@ body {
     table[data-stack] td[data-label='']::before {
         content: none;
     }
+
+    /* Row actions (Edit, Remove, Roster) need a 44px tap target on phones. */
+    table[data-stack] td a,
+    table[data-stack] td button {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+    }
 }

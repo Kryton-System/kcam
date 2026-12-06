@@ -95,10 +95,12 @@
                             {{ $student->student_code }}
                         </td>
                         <td class="px-4 py-3 font-semibold text-slate-900">
-                            <div><a href="{{ route('students.show', $student) }}" class="hover:text-emerald-700 hover:underline">{{ $student->name_bn ?? $student->name }}</a></div>
-                            @if ($student->name_bn && $student->name !== $student->name_bn)
-                                <div class="text-[11px] text-slate-400 font-normal">{{ $student->name }}</div>
-                            @endif
+                            <div class="text-right md:text-left">
+                                <div><a href="{{ route('students.show', $student) }}" class="hover:text-emerald-700 hover:underline">{{ $student->name_bn ?? $student->name }}</a></div>
+                                @if ($student->name_bn && $student->name !== $student->name_bn)
+                                    <div class="text-[11px] text-slate-400 font-normal">{{ $student->name }}</div>
+                                @endif
+                            </div>
                         </td>
                         <td class="px-4 py-3 text-slate-700">
                             {{ $student->currentEnrollment?->schoolClass?->name_bn ?? $student->currentEnrollment?->schoolClass?->name ?? '-' }}
