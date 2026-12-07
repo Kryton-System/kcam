@@ -27,6 +27,7 @@ use App\Http\Controllers\TranscriptController;
 use App\Http\Controllers\TransportController;
 use App\Http\Controllers\TransportVehicleController;
 use App\Http\Controllers\UserController;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
 // Public home page (authenticated users go straight to dashboard)
@@ -40,6 +41,13 @@ Route::get('/', function () {
 
 // Public features overview
 Route::view('/features', 'features')->name('features');
+
+// Language-prefixed links (/en/features, /bn/features) set the session language, then show the page
+Route::get('/{locale}/features', function (Request $request, string $locale) {
+    $request->session()->put('locale', $locale);
+
+    return redirect()->route('features');
+})->whereIn('locale', ['en', 'bn'])->name('features.localized');
 
 // Health check endpoint for uptime monitoring & Gate E
 Route::get('/health', HealthCheckController::class)->name('health');
