@@ -93,12 +93,11 @@
 
         <p class="scale">{{ __('exams.transcript.grading_scale') }}</p>
 
-        <div class="signatures">
-            <div class="sig">{{ __('exams.transcript.sig_teacher') }}</div>
-            <div class="seal">{{ __('documents.seal') }}</div>
-            <div class="sig">{{ __('exams.transcript.sig_controller') }}</div>
-            <div class="sig">{{ __('exams.transcript.sig_principal') }}</div>
-        </div>
+        @include('documents.signatures', ['signers' => [
+            ['label' => __('exams.transcript.sig_teacher')],
+            ['label' => __('exams.transcript.sig_controller')],
+            ['label' => __('exams.transcript.sig_principal'), 'principal' => true],
+        ]])
     </div>
 </body>
 </html>

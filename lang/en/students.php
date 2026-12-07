@@ -135,4 +135,13 @@ return [
         'cancel' => 'Cancel',
         'save' => 'Save',
     ],
+    'picker' => [
+        'search' => 'Student ID or name',
+        'class' => 'Class',
+        'all_classes' => 'All classes',
+        'roll' => 'Roll',
+        'change' => 'Change',
+        'none' => 'No student matches.',
+        'hint' => 'Type a student ID or name, or pick a class and roll.',
+    ],
 ];

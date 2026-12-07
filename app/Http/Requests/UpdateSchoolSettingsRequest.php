@@ -20,7 +20,7 @@ class UpdateSchoolSettingsRequest extends FormRequest
     protected function prepareForValidation(): void
     {
         $this->normalizeInput(
-            textFields: ['name', 'name_bn', 'email', 'address', 'address_bn'],
+            textFields: ['name', 'name_bn', 'email', 'address', 'address_bn', 'principal_name'],
             digitFields: ['eiin'],
             mobileFields: ['phone'],
         );
@@ -39,7 +39,9 @@ class UpdateSchoolSettingsRequest extends FormRequest
             'email' => ['nullable', 'email:rfc', 'max:255'],
             'address' => ['nullable', 'string', 'max:500'],
             'address_bn' => ['nullable', 'string', 'max:500'],
+            'principal_name' => ['nullable', 'string', 'max:255'],
             'logo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'principal_signature' => ['nullable', 'image', 'mimes:png,jpg,jpeg,webp', 'max:1024'],
         ];
     }
 
@@ -50,6 +52,6 @@ class UpdateSchoolSettingsRequest extends FormRequest
      */
     public function schoolData(): array
     {
-        return Arr::except($this->validated(), ['logo']);
+        return Arr::except($this->validated(), ['logo', 'principal_signature']);
     }
 }

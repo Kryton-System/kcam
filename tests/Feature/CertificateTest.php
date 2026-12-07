@@ -110,7 +110,13 @@ it('issues sequentially numbered certificates, logs activity, and renders printa
     $this->actingAs($owner)->get(route('certificates.show', $first))
         ->assertOk()
         ->assertSee('CERT-2026-00001')
-        ->assertSee('Nadia Karim');
+        ->assertSee(route('certificates.document', [$first, 'embed' => 1]), false);
+
+    $this->actingAs($owner)->get(route('certificates.document', $first))
+        ->assertOk()
+        ->assertSee('CERT-2026-00001')
+        ->assertSee('Nadia Karim')
+        ->assertSee(__('documents.seal'));
 
     $pdfResponse = $this->actingAs($owner)->get(route('certificates.pdf', $first));
     $pdfResponse->assertOk();

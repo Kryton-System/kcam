@@ -22,7 +22,7 @@ test('flash messages are JavaScript escaped inside the toast', function (): void
 test('security headers are sent on every response', function (): void {
     $response = $this->get('/login');
 
-    $response->assertHeader('X-Frame-Options', 'DENY')
+    $response->assertHeader('X-Frame-Options', 'SAMEORIGIN')
         ->assertHeader('X-Content-Type-Options', 'nosniff')
         ->assertHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
 

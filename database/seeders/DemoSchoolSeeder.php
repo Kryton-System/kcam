@@ -14,6 +14,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * A full year of realistic, fictional data for one Bangladeshi kindergarten, for customer demos.
@@ -91,8 +92,17 @@ class DemoSchoolSeeder extends Seeder
             'plan_id' => 'standard',
             'status' => 'active',
             'settings' => ['currency' => 'BDT', 'sms_enabled' => true, 'timezone' => 'Asia/Dhaka'],
+            'principal_name' => 'Mohammad Azharul Islam',
         ]);
         $this->schoolId = $school->id;
+
+        // Fictional emblem and head teacher signature so printed documents look complete in the demo.
+        $assets = database_path('seeders/assets');
+        $logo = "schools/{$school->id}/logo/demo-logo.svg";
+        $signature = "schools/{$school->id}/signature/demo-signature.svg";
+        Storage::disk('local')->put($logo, (string) file_get_contents($assets.'/demo-logo.svg'));
+        Storage::disk('local')->put($signature, (string) file_get_contents($assets.'/demo-signature.svg'));
+        $school->forceFill(['logo' => $logo, 'principal_signature' => $signature])->save();
 
         $this->yearId = AcademicYear::create([
             'school_id' => $this->schoolId,
@@ -211,7 +221,7 @@ class DemoSchoolSeeder extends Seeder
                     'status' => $isCurrent ? 'pending' : 'paid',
                     'paid_at' => $isCurrent ? null : $paidAt, 'paid_by' => $isCurrent ? null : $this->userIds['owner'],
                     'notes' => $advance > 0 ? 'Salary advance adjusted' : null,
-                ]);
+                ], $isCurrent ? $this->today->setTime(9, 0) : $paidAt);
             }
         }
     }

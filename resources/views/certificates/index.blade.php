@@ -12,22 +12,7 @@
                 <form method="POST" action="{{ route('certificates.store') }}" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                     @csrf
 
-                    <x-select name="student_id" :label="__('certificates.form.student')" required>
-                        <option value="">{{ __('certificates.form.select_student') }}</option>
-                        @foreach ($students as $student)
-                            @php
-                                $classLabel = $student->currentEnrollment?->schoolClass
-                                    ? (app()->isLocale('bn')
-                                        ? ($student->currentEnrollment->schoolClass->name_bn ?? $student->currentEnrollment->schoolClass->name)
-                                        : $student->currentEnrollment->schoolClass->name)
-                                    : '-';
-                                $studentName = app()->isLocale('bn') ? ($student->name_bn ?? $student->name) : $student->name;
-                            @endphp
-                            <option value="{{ $student->id }}" @selected((int) old('student_id', $selectedStudentId) === $student->id)>
-                                {{ $studentName }} ({{ $student->student_code }} | {{ $classLabel }})
-                            </option>
-                        @endforeach
-                    </x-select>
+                    <x-student-picker :students="$students" :selected="$selectedStudentId" :label="__('certificates.form.student')" required class="md:col-span-2 lg:col-span-3" />
 
                     <x-select name="type" :label="__('certificates.form.type')" required>
                         @foreach ($types as $certType)

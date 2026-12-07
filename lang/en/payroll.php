@@ -52,4 +52,18 @@ return [
         'marked_paid' => 'Marked as paid.',
         'already_paid' => 'Already paid.',
     ],
+    'document' => [
+        'title' => 'Salary Slip',
+        'serial' => 'Payslip No',
+        'issued' => 'Date',
+        'staff_id' => 'Employee ID',
+        'joined' => 'Joining date',
+        'earnings' => 'Earnings',
+        'deductions' => 'Deductions',
+        'amount' => 'Amount',
+        'gross' => 'Gross pay',
+        'total_deductions' => 'Total deductions',
+        'principal' => 'Head Teacher',
+        'preview' => 'Payslip preview',
+    ],
 ];

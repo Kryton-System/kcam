@@ -5,6 +5,7 @@ declare(strict_types=1);
 return [
     'print' => 'প্রিন্ট বা পিডিএফ সংরক্ষণ',
     'back' => 'ফিরে যান',
+    'seal_word' => 'অফিসিয়াল সিল',
     'seal' => 'বিদ্যালয়ের সিল',
     'computer_generated' => ':school থেকে কম্পিউটারে তৈরি নথি। ক্রমিক :serial।',
     'receipt' => [

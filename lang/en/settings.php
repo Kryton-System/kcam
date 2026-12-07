@@ -20,4 +20,10 @@ return [
     'flash' => [
         'updated' => 'School settings saved.',
     ],
+    'signing' => 'Signature on documents',
+    'signing_hint' => 'Printed on certificates, transcripts, receipts and payslips.',
+    'principal_name' => 'Head teacher name',
+    'signature' => 'Signature image',
+    'signature_hint' => 'PNG with a transparent or white background works best. Up to 1 MB.',
+    'no_signature' => 'No signature yet',
 ];

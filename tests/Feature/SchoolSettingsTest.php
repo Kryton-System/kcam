@@ -74,3 +74,33 @@ test('owner uploads a logo that the school users can fetch', function (): void {
 
     $this->actingAs($teacher)->get('/settings/logo')->assertOk();
 });
+
+test('owner sets the head teacher name and signature, and replacing it removes the old file', function (): void {
+    Storage::fake('local');
+    $school = School::factory()->create();
+    $owner = schoolUser(UserRole::Owner, $school);
+
+    $this->actingAs($owner)->put('/settings', settingsPayload([
+        'principal_name' => 'Rokeya Begum',
+        'principal_signature' => UploadedFile::fake()->image('sign.png', 300, 100),
+    ]))->assertSessionHasNoErrors();
+
+    $first = School::find($school->id);
+    expect($first->principal_name)->toBe('Rokeya Begum')
+        ->and($first->signatureDataUri())->toStartWith('data:image/png;base64,');
+
+    $this->actingAs($owner)->put('/settings', settingsPayload([
+        'principal_signature' => UploadedFile::fake()->image('sign2.png', 300, 100),
+    ]))->assertSessionHasNoErrors();
+
+    Storage::disk('local')->assertMissing($first->principal_signature);
+    Storage::disk('local')->assertExists(School::find($school->id)->principal_signature);
+});
+
+test('the signature must be an image', function (): void {
+    $school = School::factory()->create();
+
+    $this->actingAs(schoolUser(UserRole::Owner, $school))->put('/settings', settingsPayload([
+        'principal_signature' => UploadedFile::fake()->create('sign.pdf', 20, 'application/pdf'),
+    ]))->assertSessionHasErrors('principal_signature');
+});

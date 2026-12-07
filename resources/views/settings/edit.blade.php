@@ -44,6 +44,22 @@
             </div>
         </x-card>
 
+        <x-card :title="__('settings.signing')" :subtitle="__('settings.signing_hint')">
+            <div class="flex flex-col sm:flex-row gap-6">
+                <div class="shrink-0 w-48 h-24 rounded-xl bg-slate-50 ring-1 ring-slate-200 flex items-center justify-center overflow-hidden">
+                    @if ($signature = $school->signatureDataUri())
+                        <img src="{{ $signature }}" alt="{{ __('settings.signature') }}" class="max-h-20 max-w-full object-contain">
+                    @else
+                        <span class="text-xs text-slate-400">{{ __('settings.no_signature') }}</span>
+                    @endif
+                </div>
+                <div class="flex-1 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <x-input name="principal_name" :label="__('settings.principal_name')" :value="old('principal_name', $school->principal_name)" />
+                    <x-input name="principal_signature" type="file" accept="image/png,image/jpeg,image/webp" :label="__('settings.signature')" :hint="__('settings.signature_hint')" class="file:mr-3 file:rounded-md file:border-0 file:bg-slate-100 file:px-3 file:py-1.5 file:text-sm file:font-medium" />
+                </div>
+            </div>
+        </x-card>
+
         <x-button type="submit">{{ __('settings.save') }}</x-button>
     </form>
 </x-app-layout>

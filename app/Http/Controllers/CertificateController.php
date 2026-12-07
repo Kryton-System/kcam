@@ -44,7 +44,7 @@ class CertificateController extends Controller
         return view('certificates.index', [
             'certificates' => $query->paginate(15)->withQueryString(),
             'students' => $request->user()->can('create-students')
-                ? Student::with('currentEnrollment.schoolClass')->orderBy('name')->limit(500)->get()
+                ? Student::with(['currentEnrollment.schoolClass', 'currentEnrollment.section'])->orderBy('name')->limit(3000)->get()
                 : collect(),
             'types' => CertificateType::cases(),
             'selectedStudentId' => $selectedStudentId,
@@ -98,9 +98,24 @@ class CertificateController extends Controller
         ]);
     }
 
+    /**
+     * The official certificate document on its own, for the preview frame and for printing.
+     */
+    public function document(Request $request, Certificate $certificate): View
+    {
+        $certificate->load(['student.primaryGuardian', 'student.currentEnrollment.schoolClass', 'student.currentEnrollment.section', 'academicYear', 'issuer']);
+
+        return view('certificates.pdf', [
+            'certificate' => $certificate,
+            'school' => $request->user()->school,
+            'isPdfExport' => $request->boolean('embed'),
+            'autoPrint' => $request->boolean('print'),
+        ]);
+    }
+
     public function pdf(Request $request, Certificate $certificate, PdfExporter $pdfExporter): Response
     {
-        $certificate->load(['student.primaryGuardian', 'student.currentEnrollment.schoolClass', 'student.currentEnrollment.section', 'academicYear']);
+        $certificate->load(['student.primaryGuardian', 'student.currentEnrollment.schoolClass', 'student.currentEnrollment.section', 'academicYear', 'issuer']);
         $school = $request->user()->school;
 
         return $pdfExporter->downloadFromView(

@@ -37,7 +37,7 @@
     <style>
         @page { size: A4 portrait; margin: 14mm; }
         body { font-family: 'Inter', 'Kalpurush', 'Hind Siliguri', 'DejaVu Sans', sans-serif; color: #0f172a; font-size: 13px; margin: 0; }
-        .frame { border: 6px double #065f46; outline: 1px solid #065f46; outline-offset: -12px; background: radial-gradient(circle at center, rgba(6,95,70,0.04), transparent 60%); padding: 28px 32px; min-height: 245mm; box-sizing: border-box; position: relative; }
+        .frame { width: 100%; max-width: 190mm; margin: 0 auto; border: 6px double #065f46; outline: 1px solid #065f46; outline-offset: -12px; background: radial-gradient(circle at center, rgba(6,95,70,0.04), transparent 60%); padding: 28px 32px; min-height: 245mm; box-sizing: border-box; position: relative; }
         .header { text-align: center; border-bottom: 2px solid #0f172a; padding-bottom: 14px; margin-bottom: 18px; }
         .header h1 { margin: 0; font-size: 22px; }
         .header p { margin: 4px 0 0; color: #475569; font-size: 12px; }
@@ -55,7 +55,15 @@
     @if (empty($isPdfExport))
         @include('documents.toolbar')
     @endif
-    <div class="frame">
+    <div class="frame guilloche">
+        <div class="watermark">
+            @if ($watermark = $school?->logoDataUri())
+                <img src="{{ $watermark }}" alt="">
+            @else
+                <div style="aspect-ratio: 1; border-radius: 50%; background: #065f46;"></div>
+            @endif
+        </div>
+        <div style="position: relative; z-index: 1;">
         @include('documents.letterhead')
         <div class="doc-title" style="margin: 6px 0 18px;"><span style="font-size: 15px; padding: 6px 26px;">{{ __('certificates.types.'.$certificate->type->value) }}</span></div>
 
@@ -99,12 +107,12 @@
             @endif
         </table>
 
-        <div class="signatures" style="align-items: flex-end;">
-            <div class="sig">{{ $certificate->issuer?->name }}<br>{{ __('certificates.show.prepared_by') }}</div>
-            <div class="seal">{{ __('documents.seal') }}</div>
-            <div class="sig">{{ __('certificates.show.principal') }}</div>
+        @include('documents.signatures', ['signers' => [
+            ['label' => __('certificates.show.prepared_by'), 'name' => $certificate->issuer?->name],
+            ['label' => __('certificates.show.principal'), 'principal' => true],
+        ]])
+        <p class="verify" style="margin-top: 18px;">{{ __('documents.computer_generated', ['school' => $school?->name ?? 'KCAM', 'serial' => $certificate->serial_no]) }}</p>
         </div>
-        <p class="verify" style="position: absolute; left: 0; right: 0; bottom: 12px;">{{ __('documents.computer_generated', ['school' => $school?->name ?? 'KCAM', 'serial' => $certificate->serial_no]) }}</p>
     </div>
 </body>
 </html>

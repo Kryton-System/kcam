@@ -283,7 +283,7 @@ describe('printable payslip', function (): void {
         $owner = schoolUser(UserRole::Owner, $school);
         $slip = makePayslip($school, ['month' => '2026-02', 'basic' => 1500000, 'deductions' => 25050, 'advances' => 100000, 'net' => 1374950]);
 
-        $this->actingAs($owner)->get("/payroll/{$slip->id}")->assertOk()
+        $this->actingAs($owner)->get("/payroll/{$slip->id}/document")->assertOk()
             ->assertSee($slip->staff->name_bn)
             ->assertSee('2026-02')
             ->assertSee('15,000')
@@ -296,7 +296,7 @@ describe('printable payslip', function (): void {
         $staff = makeStaff($school, ['name' => '<b>x</b>', 'name_bn' => null]);
         $slip = makePayslip($school, ['staff_id' => $staff->id]);
 
-        $this->actingAs($owner)->get("/payroll/{$slip->id}")->assertSee('&lt;b&gt;x&lt;/b&gt;', false)->assertDontSee('<b>x</b>', false);
+        $this->actingAs($owner)->get("/payroll/{$slip->id}/document")->assertSee('&lt;b&gt;x&lt;/b&gt;', false)->assertDontSee('<b>x</b>', false);
     });
 });
 

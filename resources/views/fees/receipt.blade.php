@@ -39,7 +39,9 @@
         table.items .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
         table.items tr.strong td { font-weight: 800; background: var(--soft); }
         .words { font-size: 10.5px; margin: 6px 0; font-style: italic; }
-        .foot { position: absolute; left: 16px; right: 16px; bottom: 10px; display: flex; justify-content: space-between; align-items: flex-end; font-size: 10.5px; }
+        .foot { position: absolute; left: 16px; right: 16px; bottom: 8px; }
+        .foot .sign-row { margin-top: 0; }
+        .foot .sign-ink { height: 22px; }
         .sig { width: 150px; border-top: 1px solid var(--muted); padding-top: 3px; text-align: center; font-weight: 600; }
         .stamp { position: absolute; top: 46%; left: 50%; transform: translate(-50%, -50%) rotate(-14deg); font-size: 44px; font-weight: 900; letter-spacing: 0.1em; border: 5px solid; border-radius: 10px; padding: 2px 18px; opacity: 0.13; pointer-events: none; }
         .stamp.paid { color: #047857; }
@@ -107,11 +109,10 @@
                 <p class="words">{{ __('documents.receipt.in_words') }}: {{ AmountInWords::taka((int) $payment->amount) }}</p>
 
                 <div class="foot">
-                    <div class="sig">{{ __('documents.receipt.sig_guardian') }}</div>
-                    <div style="text-align: center; color: var(--muted); font-size: 9.5px;">
-                        {{ __('documents.receipt.collected_by') }}: {{ $payment->collector?->name ?? '-' }}
-                    </div>
-                    <div class="sig">{{ __('documents.receipt.sig_accounts') }}</div>
+                    @include('documents.signatures', ['sealSize' => 66, 'signers' => [
+                        ['label' => __('documents.receipt.sig_guardian')],
+                        ['label' => __('documents.receipt.sig_accounts'), 'name' => $payment->collector?->name],
+                    ]])
                 </div>
             </div>
             @if ($loop->first)

@@ -28,6 +28,7 @@ class School extends Model
         'email',
         'address',
         'address_bn',
+        'principal_name',
         'plan_id',
         'status',
         'settings',
@@ -60,13 +61,26 @@ class School extends Model
      */
     public function logoDataUri(): ?string
     {
-        if ($this->logo === null || ! Storage::disk('local')->exists($this->logo)) {
+        return $this->privateFileDataUri($this->logo);
+    }
+
+    /**
+     * The head teacher's signature as a data URI, for printed documents.
+     */
+    public function signatureDataUri(): ?string
+    {
+        return $this->privateFileDataUri($this->principal_signature);
+    }
+
+    private function privateFileDataUri(?string $path): ?string
+    {
+        $disk = Storage::disk('local');
+
+        if ($path === null || ! $disk->exists($path)) {
             return null;
         }
 
-        $disk = Storage::disk('local');
-
-        return 'data:'.$disk->mimeType($this->logo).';base64,'.base64_encode((string) $disk->get($this->logo));
+        return 'data:'.$disk->mimeType($path).';base64,'.base64_encode((string) $disk->get($path));
     }
 
     public function users(): HasMany

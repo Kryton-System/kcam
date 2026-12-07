@@ -5,6 +5,7 @@ declare(strict_types=1);
 return [
     'print' => 'Print or save as PDF',
     'back' => 'Back',
+    'seal_word' => 'Official seal',
     'seal' => 'School seal',
     'computer_generated' => 'Computer generated document from :school. Serial :serial.',
     'receipt' => [

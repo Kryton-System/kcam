@@ -121,6 +121,7 @@ Route::middleware('auth')->group(function (): void {
         Route::get('/', [CertificateController::class, 'index'])->middleware('can:view-students')->name('index');
         Route::post('/', [CertificateController::class, 'store'])->middleware('can:create-students')->name('store');
         Route::get('/{certificate}', [CertificateController::class, 'show'])->middleware('can:view-students')->name('show');
+        Route::get('/{certificate}/document', [CertificateController::class, 'document'])->middleware('can:view-students')->name('document');
         Route::get('/{certificate}/pdf', [CertificateController::class, 'pdf'])->middleware('can:view-students')->name('pdf');
     });
 
@@ -188,6 +189,7 @@ Route::middleware('auth')->group(function (): void {
         Route::get('/', [PayrollController::class, 'index'])->middleware('can:manage-payroll')->name('index');
         Route::post('/generate', [PayrollController::class, 'generate'])->middleware('can:manage-payroll')->name('generate');
         Route::get('/{payslip}', [PayrollController::class, 'show'])->middleware('can:manage-payroll')->name('show');
+        Route::get('/{payslip}/document', [PayrollController::class, 'document'])->middleware('can:manage-payroll')->name('document');
         Route::put('/{payslip}', [PayrollController::class, 'update'])->middleware('can:manage-payroll')->name('update');
         Route::post('/{payslip}/pay', [PayrollController::class, 'pay'])->middleware('can:manage-payroll')->name('pay');
     });

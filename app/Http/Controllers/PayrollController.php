@@ -45,6 +45,19 @@ class PayrollController extends Controller
         return view('payroll.show', ['payslip' => $payslip->load(['staff', 'payer']), 'school' => request()->user()->school]);
     }
 
+    /**
+     * The printable payslip on its own, for the preview frame and for printing.
+     */
+    public function document(Request $request, Payslip $payslip): View
+    {
+        return view('payroll.document', [
+            'payslip' => $payslip->load(['staff', 'payer']),
+            'school' => $request->user()->school,
+            'isPdfExport' => $request->boolean('embed'),
+            'autoPrint' => $request->boolean('print'),
+        ]);
+    }
+
     public function update(UpdatePayslipRequest $request, Payslip $payslip): RedirectResponse
     {
         $deductions = Money::toPoisha($request->validated('deductions'));

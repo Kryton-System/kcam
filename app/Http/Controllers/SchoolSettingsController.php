@@ -31,10 +31,20 @@ class SchoolSettingsController extends Controller
             $school->logo = $newLogo;
         }
 
+        $oldSignature = $school->principal_signature;
+        $newSignature = $request->file('principal_signature')?->store("schools/{$school->id}/signature", 'local');
+
+        if ($newSignature !== null) {
+            $school->principal_signature = $newSignature;
+        }
+
         $school->save();
 
-        if ($newLogo !== null && $oldLogo !== null) {
-            Storage::disk('local')->delete($oldLogo);
+        // Old files go only after the new paths are saved, so a failed save never loses them.
+        foreach ([[$newLogo, $oldLogo], [$newSignature, $oldSignature]] as [$new, $old]) {
+            if ($new !== null && $old !== null) {
+                Storage::disk('local')->delete($old);
+            }
         }
 
         return redirect()->route('settings.edit')->with('success', __('settings.flash.updated'));
