@@ -13,6 +13,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\Storage;
 
 class Student extends Model
 {
@@ -67,5 +68,19 @@ class Student extends Model
     public function currentEnrollment(): HasOne
     {
         return $this->hasOne(Enrollment::class)->where('status', 'active')->latestOfMany();
+    }
+
+    /**
+     * The student photo as a data URI for printed documents such as admit cards, or null.
+     */
+    public function photoDataUri(): ?string
+    {
+        $disk = Storage::disk('local');
+
+        if ($this->photo === null || ! $disk->exists($this->photo)) {
+            return null;
+        }
+
+        return 'data:'.$disk->mimeType($this->photo).';base64,'.base64_encode((string) $disk->get($this->photo));
     }
 }

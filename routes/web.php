@@ -7,8 +7,10 @@ use App\Http\Controllers\AttendanceController;
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\RegisteredSchoolController;
 use App\Http\Controllers\CertificateController;
+use App\Http\Controllers\ClassRoutineController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ExamController;
+use App\Http\Controllers\ExamRoutineController;
 use App\Http\Controllers\FeeController;
 use App\Http\Controllers\HealthCheckController;
 use App\Http\Controllers\InventoryController;
@@ -134,6 +136,10 @@ Route::middleware('auth')->group(function (): void {
         Route::post('/{exam}/publish', [ExamController::class, 'publish'])->middleware('can:publish-results')->name('publish');
         Route::post('/{exam}/unpublish', [ExamController::class, 'unpublish'])->middleware('can:publish-results')->name('unpublish');
         Route::get('/{exam}/results/pdf', [ExamController::class, 'exportResultsPdf'])->middleware('can:view-exams')->name('results.pdf');
+        Route::get('/{exam}/routine', [ExamRoutineController::class, 'show'])->middleware('can:view-exams')->name('routine');
+        Route::put('/{exam}/routine', [ExamRoutineController::class, 'update'])->middleware('can:manage-exams')->name('routine.update');
+        Route::get('/{exam}/routine/print', [ExamRoutineController::class, 'print'])->middleware('can:view-exams')->name('routine.print');
+        Route::get('/{exam}/admit-cards', [ExamRoutineController::class, 'admitCards'])->middleware('can:manage-exams')->name('admit-cards');
         Route::get('/{exam}/marks', [ExamController::class, 'editMarks'])->middleware('can:enter-marks')->name('marks.edit');
         Route::put('/{exam}/marks', [ExamController::class, 'updateMarks'])->middleware('can:enter-marks')->name('marks.update');
     });
@@ -145,6 +151,12 @@ Route::middleware('auth')->group(function (): void {
     });
 
     // Notices & SMS
+    Route::prefix('routines')->name('routines.')->group(function (): void {
+        Route::get('/', [ClassRoutineController::class, 'index'])->middleware('can:view-students')->name('index');
+        Route::put('/', [ClassRoutineController::class, 'update'])->middleware('can:manage-classes')->name('update');
+        Route::get('/{section}/print', [ClassRoutineController::class, 'print'])->middleware('can:view-students')->name('print');
+    });
+
     Route::prefix('notices')->name('notices.')->middleware('module:notices')->group(function (): void {
         Route::get('/', [NoticeController::class, 'index'])->middleware('can:view-notices')->name('index');
         Route::post('/', [NoticeController::class, 'store'])->middleware('can:send-notices')->name('store');

@@ -48,6 +48,9 @@ class DemoSchoolSeeder extends Seeder
 
     private int $receiptNo = 0;
 
+    /** @var list<int> Staff ids of the teaching staff, used for the class routine. */
+    private array $teacherIds = [];
+
     public function run(): void
     {
         if (! app()->environment('local', 'testing') && ! config('kcam.demo_seed')) {
@@ -210,6 +213,10 @@ class DemoSchoolSeeder extends Seeder
                 'name' => $name, 'name_bn' => $nameBn, 'designation' => $designation, 'phone' => $phone,
                 'joined_on' => $joined, 'salary_basic' => $salary, 'status' => 'active',
             ]);
+
+            if (str_contains($designation, 'Teacher')) {
+                $this->teacherIds[] = $staffId;
+            }
 
             for ($month = 1; $month <= $this->today->month; $month++) {
                 $isCurrent = $month === $this->today->month;
@@ -425,6 +432,66 @@ class DemoSchoolSeeder extends Seeder
             foreach (array_chunk($rows, 1000) as $chunk) {
                 DB::table('marks')->insert($chunk);
             }
+
+            $this->seedExamSchedule($examId, CarbonImmutable::parse($starts));
+        }
+
+        $this->seedClassRoutines();
+    }
+
+    /**
+     * One paper a day per class from the first exam day, skipping Fridays.
+     */
+    private function seedExamSchedule(int $examId, CarbonImmutable $firstDay): void
+    {
+        $rows = [];
+        foreach ($this->classes as $class) {
+            $day = $firstDay;
+            foreach ($class['subjects'] as $subject) {
+                while ($day->isFriday()) {
+                    $day = $day->addDay();
+                }
+                $rows[] = $this->row([
+                    'exam_id' => $examId, 'class_id' => $class['id'], 'subject_id' => $subject['id'],
+                    'exam_date' => $day->toDateString(), 'starts_at' => $class['order'] < 3 ? '09:30' : '10:00',
+                    'ends_at' => $class['order'] < 3 ? '11:00' : '13:00', 'room' => (string) (101 + $class['order']),
+                ]);
+                $day = $day->addDay();
+            }
+        }
+        DB::table('exam_schedules')->insert($rows);
+    }
+
+    /**
+     * Six periods a day, Saturday to Thursday, with a teacher who is free in that period.
+     */
+    private function seedClassRoutines(): void
+    {
+        $times = [['08:00', '08:40'], ['08:40', '09:20'], ['09:20', '10:00'], ['10:20', '11:00'], ['11:00', '11:40'], ['11:40', '12:20']];
+        $busy = [];
+        $rows = [];
+
+        foreach ($this->classes as $class) {
+            foreach ($class['sections'] as $s => $sectionId) {
+                foreach (range(0, 5) as $day) {
+                    foreach ($times as $p => [$start, $end]) {
+                        $subject = $class['subjects'][($day + $p + $s) % count($class['subjects'])];
+                        $free = array_values(array_diff($this->teacherIds, $busy[$day][$p] ?? []));
+                        $teacher = $free === [] ? null : $free[($class['order'] + $p) % count($free)];
+                        if ($teacher !== null) {
+                            $busy[$day][$p][] = $teacher;
+                        }
+                        $rows[] = $this->row([
+                            'academic_year_id' => $this->yearId, 'class_id' => $class['id'], 'section_id' => $sectionId,
+                            'day' => $day, 'period' => $p + 1, 'starts_at' => $start, 'ends_at' => $end,
+                            'subject_id' => $subject['id'], 'staff_id' => $teacher, 'room' => (string) (101 + $class['order']),
+                        ]);
+                    }
+                }
+            }
+        }
+        foreach (array_chunk($rows, 500) as $chunk) {
+            DB::table('class_routines')->insert($chunk);
         }
     }
 

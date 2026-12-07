@@ -46,6 +46,11 @@ class Exam extends Model
         return $this->belongsTo(AcademicYear::class);
     }
 
+    public function schedules(): HasMany
+    {
+        return $this->hasMany(ExamSchedule::class);
+    }
+
     public function marks(): HasMany
     {
         return $this->hasMany(Mark::class);

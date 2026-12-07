@@ -15,6 +15,7 @@
 
         <div class="flex flex-wrap items-center gap-2 print:hidden">
             <x-button :href="route('exams.index')" variant="secondary">← {{ __('exams.show.back') }}</x-button>
+            <x-button :href="route('exams.routine', [$exam, 'class_id' => $selectedClass?->id])" variant="secondary">{{ __('routines.exam.open') }}</x-button>
 
             @if ($selectedClass)
                 <x-button :href="route('exams.results.pdf', [$exam, 'class_id' => $selectedClass->id])" variant="secondary">
