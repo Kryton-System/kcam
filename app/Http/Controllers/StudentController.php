@@ -95,7 +95,7 @@ class StudentController extends Controller
      */
     public function photo(Student $student): StreamedResponse
     {
-        abort_if($student->photo === null, 404);
+        abort_if($student->photo === null || ! Storage::disk('local')->exists($student->photo), 404);
 
         return Storage::disk('local')->response($student->photo);
     }
@@ -108,7 +108,7 @@ class StudentController extends Controller
         $guardian = $student->primaryGuardian;
         $path = $side === 'front' ? $guardian?->nid_front_path : $guardian?->nid_back_path;
 
-        abort_if($path === null, 404);
+        abort_if($path === null || ! Storage::disk('local')->exists($path), 404);
 
         return Storage::disk('local')->response($path);
     }

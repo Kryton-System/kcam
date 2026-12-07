@@ -68,11 +68,16 @@ class CalculateExamResultsAction
             $mandatoryGradedCount = 0;
             $gradedCount = 0;
             $hasFailure = false;
+            $missingRequired = 0;
 
             foreach ($subjects as $subject) {
                 $mark = $studentMarks->get($subject->id);
 
                 if ($mark === null || $mark->marks === null) {
+                    if (! $subject->is_optional) {
+                        $missingRequired++;
+                    }
+
                     $subjectMarks[$subject->id] = [
                         'marks' => null,
                         'grade' => null,
@@ -112,7 +117,10 @@ class CalculateExamResultsAction
             $overallGrade = null;
             $passed = null;
 
-            if ($gradedCount > 0) {
+            if ($gradedCount > 0 && $missingRequired > 0 && ! $hasFailure) {
+                // A required subject has no mark yet: the result is incomplete, not a pass.
+                $overallGrade = null;
+            } elseif ($gradedCount > 0) {
                 if ($hasFailure) {
                     $gpa = 0.0;
                     $overallGrade = 'F';
@@ -135,6 +143,7 @@ class CalculateExamResultsAction
                 'passed' => $passed,
                 'rank' => null,
                 'graded_subjects' => $gradedCount,
+                'incomplete' => $missingRequired > 0 && ! $hasFailure,
             ];
         }
 
@@ -157,11 +166,20 @@ class CalculateExamResultsAction
             })
             ->values();
 
-        $rank = 1;
+        // Standard competition ranking: equal GPA and total share a rank (1, 1, 3).
+        $position = 0;
+        $previous = null;
+        $previousRank = null;
         foreach ($rankedIndices as $idx) {
-            if ($rows[$idx]['passed'] === true) {
-                $rows[$idx]['rank'] = $rank++;
+            if ($rows[$idx]['passed'] !== true) {
+                continue;
             }
+
+            $position++;
+            $key = [$rows[$idx]['gpa'], $rows[$idx]['total_obtained']];
+            $rows[$idx]['rank'] = $key === $previous ? $previousRank : $position;
+            $previous = $key;
+            $previousRank = $rows[$idx]['rank'];
         }
 
         $gradedRows = collect($rows)->filter(fn (array $row): bool => $row['graded_subjects'] > 0);

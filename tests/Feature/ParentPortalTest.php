@@ -201,3 +201,20 @@ test('parent role holds view-portal and staff roles do not', function (): void {
         ->and(schoolUser(UserRole::Teacher)->can('view-portal'))->toBeFalse()
         ->and(schoolUser(UserRole::Accountant)->can('view-portal'))->toBeFalse();
 });
+
+test('parents only see notices meant for them on the notices page', function (): void {
+    $school = School::factory()->create();
+    $parent = schoolUser(UserRole::Parent, $school);
+    $notice = fn (string $title, string $audience) => Notice::factory()->create([
+        'school_id' => $school->id, 'title' => $title, 'title_bn' => null, 'audience' => $audience, 'target_class_id' => null, 'sent_at' => now(),
+    ]);
+    $notice('Sports day for everyone', 'all');
+    $notice('Parents meeting', 'parents');
+    $notice('Teachers only meeting', 'teachers');
+
+    $this->actingAs($parent)->get(route('notices.index'))
+        ->assertOk()
+        ->assertSee('Sports day for everyone')
+        ->assertSee('Parents meeting')
+        ->assertDontSee('Teachers only meeting');
+});

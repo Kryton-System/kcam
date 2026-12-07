@@ -283,3 +283,28 @@ it('enforces tenant isolation and restricts parent portal transcript PDFs to pub
         ->get(route('portal.children.transcript.pdf', $envA['s2']))
         ->assertNotFound();
 });
+
+it('shares a rank on equal results and leaves a student with a missing required mark unranked', function (): void {
+    $env = setupExamEnvironment();
+    $exam = Exam::factory()->for($env['school'])->create(['academic_year_id' => $env['year']->id]);
+
+    CurrentSchool::runAs($env['school']->id, function () use ($env, $exam): void {
+        $mark = fn ($enrollment, $subject, float $marks) => Mark::factory()->for($env['school'])->create([
+            'exam_id' => $exam->id, 'enrollment_id' => $enrollment->id, 'subject_id' => $subject->id, 'marks' => $marks,
+        ]);
+        $mark($env['e1'], $env['bangla'], 85);
+        $mark($env['e1'], $env['math'], 75);
+        $mark($env['e2'], $env['bangla'], 75);
+        $mark($env['e2'], $env['math'], 85);
+        $mark($env['e3'], $env['bangla'], 95);
+
+        $rows = collect(app(CalculateExamResultsAction::class)->execute($exam, $env['class'])['rows'])
+            ->keyBy(fn (array $row): int => $row['enrollment']->id);
+
+        expect($rows[$env['e1']->id]['rank'])->toBe(1)
+            ->and($rows[$env['e2']->id]['rank'])->toBe(1)
+            ->and($rows[$env['e3']->id]['rank'])->toBeNull()
+            ->and($rows[$env['e3']->id]['grade'])->toBeNull()
+            ->and($rows[$env['e3']->id]['incomplete'])->toBeTrue();
+    });
+});

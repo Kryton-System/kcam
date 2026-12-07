@@ -31,8 +31,8 @@ class UpdateProfileRequest extends FormRequest
 
         return [
             'name' => ['required', 'string', 'max:255'],
-            'email' => ['nullable', 'email:rfc', 'max:255', Rule::unique('users', 'email')->ignore($userId)],
-            'mobile' => ['nullable', 'string', 'regex:/^01[3-9]\d{8}$/', Rule::unique('users', 'mobile')->ignore($userId)],
+            'email' => ['nullable', 'required_without:mobile', 'email:rfc', 'max:255', Rule::unique('users', 'email')->ignore($userId)],
+            'mobile' => ['nullable', Rule::requiredIf(fn (): bool => $this->user()?->isParent() || blank($this->input('email'))), 'string', 'regex:/^01[3-9]\d{8}$/', Rule::unique('users', 'mobile')->ignore($userId)],
             'avatar' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ];
     }

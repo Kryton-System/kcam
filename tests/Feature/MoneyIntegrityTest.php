@@ -81,9 +81,9 @@ describe('receipts', function (): void {
     /**
      * @return array{0: School, 1: Invoice}
      */
-    function schoolWithInvoice(int $due = 100000): array
+    function schoolWithInvoice(int $due = 100000, ?School $school = null): array
     {
-        $school = School::factory()->create();
+        $school ??= School::factory()->create();
         $invoice = Invoice::factory()->create([
             'school_id' => $school->id,
             'total' => $due,
@@ -149,6 +149,30 @@ describe('receipts', function (): void {
 
         expect($invoice->fresh()->paid)->toBe(40050)
             ->and(Payment::withoutGlobalScope('school')->count())->toBe(1);
+    });
+
+    test('a retried full payment returns the first receipt instead of an error', function (): void {
+        [$school, $invoice] = schoolWithInvoice(100000);
+        $accountant = schoolUser(UserRole::Accountant, $school);
+        $payload = ['amount' => '1000.00', 'method' => 'cash', 'client_uuid' => (string) Str::uuid()];
+
+        $this->actingAs($accountant)->post("/fees/{$invoice->id}/collect", $payload)->assertSessionHasNoErrors();
+        $this->actingAs($accountant)->post("/fees/{$invoice->id}/collect", $payload)->assertSessionHasNoErrors()->assertSessionHas('receipt_url');
+
+        expect($invoice->fresh()->due)->toBe(0)
+            ->and(Payment::withoutGlobalScope('school')->count())->toBe(1);
+    });
+
+    test('a payment reference reused on another invoice is rejected', function (): void {
+        [$school, $first] = schoolWithInvoice(100000);
+        [, $second] = schoolWithInvoice(100000, $school);
+        $accountant = schoolUser(UserRole::Accountant, $school);
+        $uuid = (string) Str::uuid();
+
+        $this->actingAs($accountant)->post("/fees/{$first->id}/collect", ['amount' => '100.00', 'method' => 'cash', 'client_uuid' => $uuid])->assertSessionHasNoErrors();
+        $this->actingAs($accountant)->post("/fees/{$second->id}/collect", ['amount' => '100.00', 'method' => 'cash', 'client_uuid' => $uuid])->assertSessionHasErrors('amount');
+
+        expect($second->fresh()->paid)->toBe(0);
     });
 
     test('the web amount in taka is stored as poisha', function (): void {

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Requests;
 
 use App\Domain\Fees\Models\Invoice;
+use App\Domain\Payments\Models\Payment;
 use App\Http\Requests\Concerns\NormalizesInput;
 use App\Support\Enums\PaymentMethod;
 use App\Support\Money;
@@ -48,8 +49,14 @@ class CollectFeeRequest extends FormRequest
                 return;
             }
 
+            // A retried submission (double click, timeout, offline replay) must reach the action,
+            // which returns the first receipt instead of rejecting the now-smaller due.
+            if ($this->isReplayOf($invoice)) {
+                return;
+            }
+
             if ($invoice->status === 'cancelled') {
-                $validator->errors()->add('amount', 'This invoice is cancelled and cannot be paid.');
+                $validator->errors()->add('amount', __('fees.validation.cancelled'));
 
                 return;
             }
@@ -57,14 +64,25 @@ class CollectFeeRequest extends FormRequest
             $poisha = Money::toPoisha((string) $this->input('amount'));
 
             if ($poisha < 100) {
-                $validator->errors()->add('amount', 'The minimum payment is 1 taka.');
+                $validator->errors()->add('amount', __('fees.validation.minimum'));
 
                 return;
             }
 
             if ($poisha > (int) $invoice->due) {
-                $validator->errors()->add('amount', 'Payment amount exceeds remaining invoice due amount.');
+                $validator->errors()->add('amount', __('fees.validation.exceeds_due'));
             }
         });
+    }
+
+    private function isReplayOf(Invoice $invoice): bool
+    {
+        $clientUuid = $this->input('client_uuid');
+
+        return is_string($clientUuid) && $clientUuid !== '' && Payment::query()
+            ->where('school_id', $invoice->school_id)
+            ->where('invoice_id', $invoice->id)
+            ->where('client_uuid', $clientUuid)
+            ->exists();
     }
 }

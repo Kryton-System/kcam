@@ -171,3 +171,31 @@ test('owner dashboard calculates net balance and honors module toggles', functio
         ->assertSee('৳350.00')
         ->assertSee(__('dashboard.owner.surplus'));
 });
+
+test('owner dashboard draws income, attendance, payment method and class charts from real records', function (): void {
+    $data = dashboardSchool();
+    $owner = schoolUser(UserRole::Owner, $data['school']);
+    AttendanceRecord::factory()->create([
+        'school_id' => $data['school']->id,
+        'enrollment_id' => $data['enrollment']->id,
+        'date' => now()->toDateString(),
+        'status' => AttendanceStatus::Present,
+    ]);
+
+    $this->actingAs($owner)->get(route('dashboard'))
+        ->assertOk()
+        ->assertSee(__('dashboard.charts.finance_title'))
+        ->assertSee(__('dashboard.charts.attendance_title'))
+        ->assertSee(__('dashboard.charts.methods_title'))
+        ->assertSee(__('dashboard.charts.classes_title'))
+        ->assertSee('100.0% (1/1)')
+        ->assertSee($data['class']->name);
+});
+
+test('teacher and accountant dashboards do not show the owner charts', function (UserRole $role): void {
+    $data = dashboardSchool();
+
+    $this->actingAs(schoolUser($role, $data['school']))->get(route('dashboard'))
+        ->assertOk()
+        ->assertDontSee(__('dashboard.charts.finance_title'));
+})->with([UserRole::Teacher, UserRole::Accountant]);

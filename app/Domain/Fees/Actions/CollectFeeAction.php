@@ -35,7 +35,7 @@ class CollectFeeAction
         ?string $clientUuid = null,
     ): Receipt {
         if ($amount <= 0) {
-            throw new InvalidArgumentException('Payment amount must be greater than zero.');
+            throw new InvalidArgumentException(__('fees.validation.positive'));
         }
 
         return CurrentSchool::runAs(
@@ -65,13 +65,17 @@ class CollectFeeAction
                     ->where('client_uuid', $clientUuid)
                     ->first();
 
+                if ($existing !== null && (int) $existing->invoice_id !== (int) $lockedInvoice->id) {
+                    throw new InvalidArgumentException(__('fees.validation.duplicate_reference'));
+                }
+
                 if ($existing !== null) {
                     return Receipt::where('payment_id', $existing->id)->firstOrFail();
                 }
             }
 
             if ($amount > (int) $lockedInvoice->due) {
-                throw new InvalidArgumentException('Payment amount exceeds remaining invoice due amount.');
+                throw new InvalidArgumentException(__('fees.validation.exceeds_due'));
             }
 
             $payment = Payment::create([

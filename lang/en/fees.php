@@ -32,4 +32,11 @@ return [
     'flash' => [
         'collected' => 'Fee collected successfully. Receipt no: :serial',
     ],
+    'validation' => [
+        'cancelled' => 'This invoice is cancelled and cannot be paid.',
+        'minimum' => 'The minimum payment is 1 taka.',
+        'positive' => 'Payment amount must be greater than zero.',
+        'exceeds_due' => 'Payment amount exceeds remaining invoice due amount.',
+        'duplicate_reference' => 'This payment reference was already used for another invoice.',
+    ],
 ];

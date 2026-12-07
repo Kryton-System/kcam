@@ -20,6 +20,7 @@ use App\Domain\Student\Models\Enrollment;
 use App\Domain\Student\Models\Student;
 use App\Domain\Transport\Models\TransportAssignment;
 use App\Domain\Transport\Models\TransportRoute;
+use App\Support\Dashboard\OwnerCharts;
 use App\Support\Enums\AttendanceStatus;
 use App\Support\Enums\PaymentStatus;
 use App\Support\Enums\StudentStatus;
@@ -99,6 +100,7 @@ class DashboardController extends Controller
             'upcomingExams' => $this->upcomingExams($academicYear),
             'recentPayments' => $this->recentPayments(5),
             'recentNotices' => Notice::latest('created_at')->limit(3)->get(),
+            'charts' => (new OwnerCharts)->build($academicYear),
         ];
     }
 
@@ -195,15 +197,16 @@ class DashboardController extends Controller
             ->pluck('total', 'status');
 
         $present = (int) ($counts[AttendanceStatus::Present->value] ?? 0);
+        $late = (int) ($counts[AttendanceStatus::Late->value] ?? 0);
         $marked = (int) $counts->sum();
 
         return [
             'present' => $present,
             'absent' => (int) ($counts[AttendanceStatus::Absent->value] ?? 0),
-            'late' => (int) ($counts[AttendanceStatus::Late->value] ?? 0),
+            'late' => $late,
             'excused' => (int) ($counts[AttendanceStatus::Excused->value] ?? 0),
             'marked' => $marked,
-            'rate' => $marked > 0 ? round($present / $marked * 100, 1) : 0.0,
+            'rate' => $marked > 0 ? round(($present + $late) / $marked * 100, 1) : 0.0,
         ];
     }
 

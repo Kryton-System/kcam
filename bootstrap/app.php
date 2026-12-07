@@ -16,8 +16,12 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        // Vercel terminates HTTPS in front of the app; trust its forwarded headers.
-        $middleware->trustProxies(at: '*');
+        // Trust forwarded headers only from the proxies named in TRUSTED_PROXIES ("*" behind Vercel or a
+        // load balancer). Unset means no proxy is trusted, so clients cannot forge their IP for rate limits.
+        $trustedProxies = env('TRUSTED_PROXIES');
+        if (is_string($trustedProxies) && $trustedProxies !== '') {
+            $middleware->trustProxies(at: $trustedProxies === '*' ? '*' : array_map('trim', explode(',', $trustedProxies)));
+        }
         $middleware->alias(['module' => EnsureModuleEnabled::class]);
         $middleware->web(append: [
             SecurityHeaders::class,

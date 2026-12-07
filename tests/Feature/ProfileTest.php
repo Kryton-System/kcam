@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Domain\School\Models\School;
 use App\Models\User;
 use App\Support\Enums\UserRole;
 use Illuminate\Http\UploadedFile;
@@ -92,6 +93,7 @@ describe('profile update', function (): void {
         $this->actingAs($user)->put('/profile', [
             'name' => $user->name,
             'email' => $user->email,
+            'mobile' => $user->mobile ?? '01712345678',
             'avatar' => UploadedFile::fake()->image('me.jpg', 200, 200),
         ])->assertSessionHasNoErrors();
 
@@ -189,4 +191,12 @@ describe('inactive accounts', function (): void {
 
         expect(User::find($user->id)->last_login_at)->not->toBeNull();
     });
+});
+
+it('does not let a user clear both email and mobile from their profile', function (): void {
+    $school = School::factory()->create();
+    $teacher = schoolUser(UserRole::Teacher, $school);
+
+    $this->actingAs($teacher)->put(route('profile.update'), ['name' => 'Teacher', 'email' => '', 'mobile' => ''])
+        ->assertSessionHasErrors(['email', 'mobile']);
 });

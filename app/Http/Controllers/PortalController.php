@@ -155,12 +155,6 @@ class PortalController extends Controller
      */
     private function noticesFor(?int $classId): Collection
     {
-        return Notice::whereNotNull('sent_at')
-            ->where(function (Builder $q) use ($classId): void {
-                $q->whereIn('audience', ['all', 'parents']);
-                if ($classId !== null) {
-                    $q->orWhere(fn (Builder $c) => $c->where('audience', 'class')->where('target_class_id', $classId));
-                }
-            })->latest('sent_at')->limit(10)->get();
+        return Notice::visibleToParent($classId === null ? [] : [$classId])->latest('sent_at')->limit(10)->get();
     }
 }
