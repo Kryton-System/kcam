@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 return [
     'index' => [
+        'status_partial' => 'Partially paid',
+        'status_label' => 'Invoice status',
+        'search_label' => 'Search student',
         'receipt_ready' => 'A receipt is ready for this payment.',
         'print_receipt' => 'Print receipt',
         'title' => 'Fee collection',

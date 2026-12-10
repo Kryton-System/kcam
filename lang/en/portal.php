@@ -13,6 +13,8 @@ return [
     ],
 
     'show' => [
+        'gp' => 'GP',
+        'grade' => 'Grade',
         'switch_child' => 'Switch child',
         'profile' => 'Profile',
         'class' => 'Class',

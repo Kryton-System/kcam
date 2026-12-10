@@ -4,9 +4,9 @@
             {{ __('dashboard.welcome', ['name' => auth()->user()->name]) }}
         </h1>
         <p class="text-sm text-slate-500 mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1">
-            <span class="font-medium text-slate-700">{{ $school?->name_bn ?? $school?->name ?? __('dashboard.fallback_school_name') }}</span>
+            <span class="font-medium text-slate-700">{{ (app()->isLocale('bn') ? ($school?->name_bn ?: $school?->name) : $school?->name) ?: __('dashboard.fallback_school_name') }}</span>
             @if ($academicYear)
-                <span aria-hidden="true">|</span>
+                <span class="hidden sm:inline" aria-hidden="true">|</span>
                 <span>{{ __('dashboard.academic_year') }}: {{ \App\Support\Helpers\LocaleFormat::digits($academicYear->name) }}</span>
             @endif
         </p>

@@ -14,7 +14,7 @@
         </div>
     @endif
 
-    <form method="POST" action="{{ route('login') }}" class="space-y-4">
+    <form method="POST" action="{{ route('login') }}" class="space-y-4" x-data="{ submitting: false }" @submit="submitting = true" @pageshow.window="submitting = false">
         @csrf
 
         <x-input
@@ -22,6 +22,7 @@
             :label="__('auth.login.identifier')"
             :placeholder="__('auth.login.identifier_placeholder')"
             :value="old('login')"
+            autocomplete="username"
             required
             autofocus
         />
@@ -31,22 +32,24 @@
             :label="__('auth.login.password')"
             type="password"
             placeholder="••••••••"
+            autocomplete="current-password"
             required
         />
 
         <div class="flex items-center justify-between text-sm">
-            <label class="flex items-center gap-2 cursor-pointer">
-                <input type="checkbox" name="remember" class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500">
+            <label class="flex items-center gap-2 min-h-11 cursor-pointer">
+                <input type="checkbox" name="remember" @checked(old('remember')) class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500">
                 <span class="text-xs text-slate-600">{{ __('auth.login.remember') }}</span>
             </label>
 
-            <span class="text-xs text-emerald-700 hover:text-emerald-800 font-medium">
-                {{ __('auth.login.forgot') }}
+            <span class="text-xs text-slate-500 text-right">
+                {{ __('auth.login.forgot_contact_school') }}
             </span>
         </div>
 
-        <x-button type="submit" variant="primary" block="true" class="mt-2">
-            {{ __('auth.login.submit') }}
+        <x-button type="submit" variant="primary" block="true" class="mt-2" x-bind:disabled="submitting" x-bind:aria-busy="submitting">
+            <span x-show="!submitting">{{ __('auth.login.submit') }}</span>
+            <span x-show="submitting" style="display: none">{{ __('auth.processing') }}</span>
         </x-button>
     </form>
 

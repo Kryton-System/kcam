@@ -9,6 +9,7 @@ return [
     'throttle' => 'Too many failed attempts. Please try again in :seconds seconds.',
 
     'login' => [
+        'forgot_contact_school' => 'Forgot your password? Ask your school office to reset it.',
         'title' => 'Log in',
         'heading' => 'Log in',
         'subheading' => 'Log in to view your school\'s accounts and records',
@@ -53,4 +54,5 @@ return [
     'flash' => [
         'registered' => 'School registered successfully. Welcome to KCAM!',
     ],
+    'processing' => 'Please wait...',
 ];

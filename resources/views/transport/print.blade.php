@@ -15,6 +15,8 @@
         th { background: #f1f5f9; }
         .meta { margin: 2px 0; }
         .actions { margin-bottom: 12px; }
+        .actions button { padding: 10px 16px; min-height: 44px; font-size: 14px; border: 1px solid #000; background: #fff; border-radius: 6px; cursor: pointer; }
+        .actions button:focus-visible { outline: 2px solid #000; outline-offset: 2px; }
         @media print { .actions { display: none; } body { margin: 0; } }
     </style>
 </head>

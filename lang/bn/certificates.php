@@ -15,6 +15,7 @@ return [
     ],
 
     'form' => [
+        'conduct_default' => 'উত্তম',
         'title' => 'নতুন সনদপত্র ইস্যু করুন',
         'student' => 'শিক্ষার্থী',
         'select_student' => 'শিক্ষার্থী নির্বাচন করুন',

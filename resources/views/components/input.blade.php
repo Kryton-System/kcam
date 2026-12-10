@@ -13,6 +13,8 @@
     $inputId = $id ?? $name;
     $hasError = $error || ($errors->has($name) ?? false);
     $errorMessage = $error ?? ($errors->first($name) ?? null);
+    $describedBy = $hasError ? $inputId.'-error' : ($hint ? $inputId.'-hint' : null);
+    $describedByValue = trim(($attributes->get('aria-describedby') ?? '').' '.($describedBy ?? '')) ?: null;
 @endphp
 
 <div class="w-full">
@@ -32,7 +34,9 @@
             type="{{ $type }}"
             placeholder="{{ $placeholder }}"
             {{ $required ? 'required' : '' }}
-            {{ $attributes->merge([
+            @if ($hasError) aria-invalid="true" @endif
+            @if ($describedByValue) aria-describedby="{{ $describedByValue }}" @endif
+            {{ $attributes->except('aria-describedby')->merge([
                 'class' => 'block w-full rounded-lg border text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 sm:text-sm px-3.5 py-2.5 min-h-[48px] ' .
                     ($hasError
                         ? 'border-red-400 text-red-900 focus:border-red-500 focus:ring-red-500 bg-red-50/30'

@@ -40,4 +40,5 @@ return [
         'transport' => 'Transport',
         'more' => 'More',
     ],
+    'skip_to_content' => 'Skip to main content',
 ];

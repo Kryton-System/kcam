@@ -25,7 +25,7 @@
             <span class="text-red-600 font-bold">*</span> {{ __('students.create.required_hint') }}
         </p>
 
-        <form method="POST" action="{{ route('students.store') }}" enctype="multipart/form-data">
+        <form method="POST" action="{{ route('students.store') }}" enctype="multipart/form-data" x-data="{ busy: false }" x-on:submit="busy = true">
             @csrf
 
             <!-- 1. Basic information -->
@@ -53,23 +53,24 @@
                         :value="old('dob')"
                     />
 
-                    <x-select name="gender" :label="__('students.fields.gender')" required :selected="old('gender', 'male')">
-                        <option value="male">{{ __('students.genders.male') }}</option>
-                        <option value="female">{{ __('students.genders.female') }}</option>
-                        <option value="other">{{ __('students.genders.other') }}</option>
+                    <x-select name="gender" :label="__('students.fields.gender')" required>
+                        @php($selectedGender = (string) old('gender', 'male'))
+                        <option value="male" @selected($selectedGender === 'male')>{{ __('students.genders.male') }}</option>
+                        <option value="female" @selected($selectedGender === 'female')>{{ __('students.genders.female') }}</option>
+                        <option value="other" @selected($selectedGender === 'other')>{{ __('students.genders.other') }}</option>
                     </x-select>
 
-                    <x-select name="blood_group" :label="__('students.fields.blood_group')" :selected="old('blood_group')">
+                    <x-select name="blood_group" :label="__('students.fields.blood_group')">
                         <option value="">{{ __('students.create.select') }}</option>
                         @foreach (['A+', 'A-', 'B+', 'B-', 'O+', 'O-', 'AB+', 'AB-'] as $bloodGroup)
-                            <option value="{{ $bloodGroup }}">{{ $bloodGroup }}</option>
+                            <option value="{{ $bloodGroup }}" @selected(old('blood_group') === $bloodGroup)>{{ $bloodGroup }}</option>
                         @endforeach
                     </x-select>
 
-                    <x-select name="religion" :label="__('students.fields.religion')" :selected="old('religion')">
+                    <x-select name="religion" :label="__('students.fields.religion')">
                         <option value="">{{ __('students.create.select') }}</option>
                         @foreach (\App\Support\Enums\Religion::cases() as $religion)
-                            <option value="{{ $religion->value }}">{{ $religion->label() }}</option>
+                            <option value="{{ $religion->value }}" @selected((string) old('religion') === (string) $religion->value)>{{ $religion->label() }}</option>
                         @endforeach
                     </x-select>
                 </div>
@@ -78,18 +79,18 @@
             <!-- 2. Academic information -->
             <x-card :title="__('students.create.section_academic')" class="mb-6">
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                    <x-select name="class_id" :label="__('students.fields.class')" required :selected="old('class_id')">
+                    <x-select name="class_id" :label="__('students.fields.class')" required>
                         <option value="">{{ __('students.create.select_class') }}</option>
                         @foreach ($classes as $c)
-                            <option value="{{ $c->id }}">{{ $c->name_bn ?? $c->name }}</option>
+                            <option value="{{ $c->id }}" @selected((string) old('class_id') === (string) $c->id)>{{ $c->name_bn ?? $c->name }}</option>
                         @endforeach
                     </x-select>
 
-                    <x-select name="section_id" :label="__('students.create.optional_section')" :selected="old('section_id')">
+                    <x-select name="section_id" :label="__('students.create.optional_section')">
                         <option value="">{{ __('students.create.select') }}</option>
                         @foreach ($classes as $c)
                             @foreach ($c->sections as $sec)
-                                <option value="{{ $sec->id }}">{{ $c->name_bn ?? $c->name }} - {{ $sec->name_bn ?? $sec->name }}</option>
+                                <option value="{{ $sec->id }}" @selected((string) old('section_id') === (string) $sec->id)>{{ $c->name_bn ?? $c->name }} - {{ $sec->name_bn ?? $sec->name }}</option>
                             @endforeach
                         @endforeach
                     </x-select>
@@ -115,10 +116,11 @@
                         required
                     />
 
-                    <x-select name="guardian_relation" :label="__('students.fields.guardian_relation')" required :selected="old('guardian_relation', 'father')">
-                        <option value="father">{{ __('students.relations.father') }}</option>
-                        <option value="mother">{{ __('students.relations.mother') }}</option>
-                        <option value="other">{{ __('students.relations.other') }}</option>
+                    <x-select name="guardian_relation" :label="__('students.fields.guardian_relation')" required>
+                        @php($selectedRelation = (string) old('guardian_relation', 'father'))
+                        <option value="father" @selected($selectedRelation === 'father')>{{ __('students.relations.father') }}</option>
+                        <option value="mother" @selected($selectedRelation === 'mother')>{{ __('students.relations.mother') }}</option>
+                        <option value="other" @selected($selectedRelation === 'other')>{{ __('students.relations.other') }}</option>
                     </x-select>
 
                     <x-input
@@ -199,7 +201,7 @@
                     {{ __('students.create.cancel') }}
                 </x-button>
 
-                <x-button type="submit" variant="primary" size="lg">
+                <x-button type="submit" variant="primary" size="lg" x-bind:disabled="busy">
                     {{ __('students.create.submit') }}
                 </x-button>
             </div>

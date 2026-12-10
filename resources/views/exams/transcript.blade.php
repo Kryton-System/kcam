@@ -1,4 +1,5 @@
 <x-app-layout>
+    @php $bn = app()->isLocale('bn'); @endphp
     <x-slot:title>{{ __('exams.transcript.title') }} | {{ $student->name }}</x-slot:title>
 
     <x-slot:header>
@@ -10,9 +11,7 @@
         <div class="flex flex-wrap gap-2 print:hidden">
             <x-button :href="$backRoute" variant="secondary">← {{ __('exams.transcript.back') }}</x-button>
             <x-button :href="$pdfRoute" variant="primary">{{ __('exams.transcript.export_pdf') }}</x-button>
-            <button type="button" onclick="window.print()" class="inline-flex items-center justify-center px-4 py-2 text-sm font-medium rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 min-h-[42px]">
-                {{ __('exams.transcript.print') }}
-            </button>
+            <x-button variant="secondary" onclick="window.print()">{{ __('exams.transcript.print') }}</x-button>
         </div>
     </x-slot:header>
 
@@ -28,7 +27,7 @@
                     <x-select name="exam_id" :label="__('exams.transcript.filter_exam')" :selected="$selectedExam?->id">
                         <option value="">{{ __('exams.transcript.all_exams') }}</option>
                         @foreach ($availableExams as $itemExam)
-                            <option value="{{ $itemExam->id }}">{{ app()->isLocale('bn') ? ($itemExam->name_bn ?? $itemExam->name) : $itemExam->name }}</option>
+                            <option value="{{ $itemExam->id }}" @selected((string) $selectedExam?->id === (string) $itemExam->id)>{{ app()->isLocale('bn') ? ($itemExam->name_bn ?? $itemExam->name) : $itemExam->name }}</option>
                         @endforeach
                     </x-select>
                 </div>
@@ -39,7 +38,7 @@
 
     <div class="max-w-4xl bg-white border border-slate-300 rounded-xl p-6 sm:p-8 space-y-6">
         <div class="text-center border-b-2 border-slate-900 pb-4">
-            <h2 class="text-xl font-bold text-slate-900">{{ app()->isLocale('bn') ? ($school?->name_bn ?? $school?->name) : ($school?->name ?? 'KCAM') }}</h2>
+            <h2 class="text-xl font-bold text-slate-900">{{ ($bn ? ($school?->name_bn ?: $school?->name) : $school?->name) ?? config('app.name') }}</h2>
             @if ($school?->address)
                 <p class="text-xs text-slate-600 mt-0.5">{{ app()->isLocale('bn') ? ($school->address_bn ?? $school->address) : $school->address }}</p>
             @endif
@@ -53,12 +52,12 @@
             <div>
                 <dt class="text-slate-500 text-xs">{{ __('exams.transcript.class_section') }}</dt>
                 <dd class="font-medium text-slate-900">
-                    {{ $enrollment?->schoolClass?->name ?? '-' }}
-                    @if ($enrollment?->section) - {{ $enrollment->section->name }} @endif
+                    {{ ($bn ? ($enrollment?->schoolClass?->name_bn ?: $enrollment?->schoolClass?->name) : $enrollment?->schoolClass?->name) ?? '-' }}
+                    @if ($enrollment?->section) - {{ $bn ? ($enrollment->section->name_bn ?: $enrollment->section->name) : $enrollment->section->name }} @endif
                 </dd>
             </div>
             <div><dt class="text-slate-500 text-xs">{{ __('exams.transcript.roll_no') }}</dt><dd class="font-medium text-slate-900 tabular-nums">{{ $enrollment?->roll_no ?? '-' }}</dd></div>
-            <div><dt class="text-slate-500 text-xs">{{ __('exams.transcript.guardian') }}</dt><dd class="font-medium text-slate-900">{{ $student->primaryGuardian?->name ?? '-' }}</dd></div>
+            <div><dt class="text-slate-500 text-xs">{{ __('exams.transcript.guardian') }}</dt><dd class="font-medium text-slate-900">{{ ($bn ? ($student->primaryGuardian?->name_bn ?: $student->primaryGuardian?->name) : $student->primaryGuardian?->name) ?? '-' }}</dd></div>
         </dl>
 
         @if (empty($examReports))
@@ -71,7 +70,7 @@
                             {{ app()->isLocale('bn') ? ($report['exam']->name_bn ?? $report['exam']->name) : $report['exam']->name }}
                         </h3>
                         <div class="flex items-center gap-2 text-xs">
-                            <span class="font-semibold text-slate-700">{{ __('exams.transcript.exam_gpa') }}: {{ $report['gpa'] !== null ? number_format($report['gpa'], 2) : '-' }}</span>
+                            <span class="font-semibold text-slate-700">{{ __('exams.transcript.exam_gpa') }}: {{ $report['gpa'] !== null ? \App\Support\Helpers\LocaleFormat::number($report['gpa'], 2) : '-' }}</span>
                             <x-badge :variant="$report['passed'] ? 'success' : 'danger'">
                                 {{ $report['grade'] ?? '-' }} | {{ $report['passed'] ? __('exams.transcript.result_pass') : __('exams.transcript.result_fail') }}
                             </x-badge>
@@ -86,14 +85,14 @@
                                 <td class="px-4 py-2.5 tabular-nums text-slate-600">{{ $sub['pass_marks'] }}</td>
                                 <td class="px-4 py-2.5 tabular-nums font-semibold text-slate-900">{{ $sub['obtained'] !== null ? rtrim(rtrim((string) $sub['obtained'], '0'), '.') : '-' }}</td>
                                 <td class="px-4 py-2.5 font-semibold">{{ $sub['grade'] ?? '-' }}</td>
-                                <td class="px-4 py-2.5 tabular-nums">{{ $sub['gp'] !== null ? number_format($sub['gp'], 2) : '-' }}</td>
+                                <td class="px-4 py-2.5 tabular-nums">{{ $sub['gp'] !== null ? \App\Support\Helpers\LocaleFormat::number($sub['gp'], 2) : '-' }}</td>
                             </tr>
                         @endforeach
                     </x-table>
 
                     <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs bg-slate-50 rounded-lg p-3 border border-slate-200/80">
                         <div><span class="text-slate-500">{{ __('exams.transcript.exam_total') }}:</span> <strong class="text-slate-900">{{ $report['total_obtained'] }} / {{ $report['total_full'] }} ({{ $report['percentage'] }}%)</strong></div>
-                        <div><span class="text-slate-500">{{ __('exams.transcript.exam_gpa') }}:</span> <strong class="text-slate-900">{{ $report['gpa'] !== null ? number_format($report['gpa'], 2) : '-' }}</strong></div>
+                        <div><span class="text-slate-500">{{ __('exams.transcript.exam_gpa') }}:</span> <strong class="text-slate-900">{{ $report['gpa'] !== null ? \App\Support\Helpers\LocaleFormat::number($report['gpa'], 2) : '-' }}</strong></div>
                         <div><span class="text-slate-500">{{ __('exams.transcript.exam_grade') }}:</span> <strong class="text-slate-900">{{ $report['grade'] ?? '-' }}</strong></div>
                         <div><span class="text-slate-500">{{ __('exams.transcript.exam_rank') }}:</span> <strong class="text-slate-900">{{ $report['rank'] !== null ? '#'.$report['rank'].' / '.$report['class_size'] : '-' }}</strong></div>
                     </div>
@@ -106,7 +105,7 @@
                     <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
                         <div><span class="text-emerald-800">{{ __('exams.transcript.exams_included') }}:</span> <strong>{{ $cumulative['exams_count'] }}</strong></div>
                         <div><span class="text-emerald-800">{{ __('exams.transcript.exam_total') }}:</span> <strong>{{ $cumulative['total_obtained'] }} / {{ $cumulative['total_full'] }}</strong></div>
-                        <div><span class="text-emerald-800">{{ __('exams.transcript.cumulative_gpa') }}:</span> <strong>{{ $cumulative['gpa'] !== null ? number_format($cumulative['gpa'], 2) : '-' }}</strong></div>
+                        <div><span class="text-emerald-800">{{ __('exams.transcript.cumulative_gpa') }}:</span> <strong>{{ $cumulative['gpa'] !== null ? \App\Support\Helpers\LocaleFormat::number($cumulative['gpa'], 2) : '-' }}</strong></div>
                         <div><span class="text-emerald-800">{{ __('exams.transcript.exam_grade') }}:</span> <strong>{{ $cumulative['grade'] ?? '-' }}</strong></div>
                     </div>
                 </div>

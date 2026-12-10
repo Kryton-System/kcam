@@ -4,6 +4,9 @@ declare(strict_types=1);
 
 return [
     'index' => [
+        'status_partial' => 'আংশিক পরিশোধিত',
+        'status_label' => 'ইনভয়েসের অবস্থা',
+        'search_label' => 'শিক্ষার্থী খুঁজুন',
         'receipt_ready' => 'এই পরিশোধের রসিদ তৈরি হয়েছে।',
         'print_receipt' => 'রসিদ প্রিন্ট করুন',
         'title' => 'ফি আদায়',

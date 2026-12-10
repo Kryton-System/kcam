@@ -101,6 +101,7 @@ return [
     ],
 
     'index' => [
+        'filter_sort' => 'Sort order',
         'title' => 'Student list',
         'subtitle' => 'Details and list of all admitted students',
         'new_admission' => 'New admission',
@@ -136,6 +137,7 @@ return [
         'save' => 'Save',
     ],
     'picker' => [
+        'results' => ':count students found',
         'search' => 'Student ID or name',
         'class' => 'Class',
         'all_classes' => 'All classes',

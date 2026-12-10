@@ -13,7 +13,6 @@
     $financeMax = max(1, ...array_map(fn (array $r): int => max($r['collected'], $r['expenses']), $finance));
     $methodMax = max(1, ...array_map(fn (array $r): int => $r['amount'], $methods ?: [['amount' => 1]]));
     $classMax = max(1, ...array_map(fn (array $r): int => $r['students'], $classes ?: [['students' => 1]]));
-    $shortTaka = fn (int $poisha): string => '৳'.LocaleFormat::number((int) round($poisha / 100000)).'k';
 
     // Attendance line geometry (viewBox 300 x 120, rate axis 50% to 100%).
     $points = [];
@@ -54,13 +53,15 @@
                 <span class="truncate">{{ mb_substr(LocaleFormat::monthName((int) substr($row['month'], 5, 2)), 0, 3) }}</span>
             @endforeach
         </div>
-        <table class="sr-only">
+        <div class="sr-only">
+        <table>
             <caption>{{ __('dashboard.charts.finance_title') }}</caption>
-            <tr><th>{{ __('dashboard.charts.month') }}</th><th>{{ __('dashboard.charts.collected') }}</th><th>{{ __('dashboard.charts.expenses') }}</th></tr>
+            <tr><th scope="col">{{ __('dashboard.charts.month') }}</th><th scope="col">{{ __('dashboard.charts.collected') }}</th><th scope="col">{{ __('dashboard.charts.expenses') }}</th></tr>
             @foreach ($finance as $row)
-                <tr><td>{{ $row['month'] }}</td><td>{{ LocaleFormat::taka($row['collected']) }}</td><td>{{ LocaleFormat::taka($row['expenses']) }}</td></tr>
+                <tr><td>{{ LocaleFormat::monthName((int) substr($row['month'], 5, 2)) }} {{ LocaleFormat::digits(substr($row['month'], 0, 4)) }}</td><td>{{ LocaleFormat::taka($row['collected']) }}</td><td>{{ LocaleFormat::taka($row['expenses']) }}</td></tr>
             @endforeach
         </table>
+        </div>
     </x-card>
 
     {{-- Attendance rate, last 14 school days --}}
@@ -84,12 +85,15 @@
                     <circle cx="{{ $p['x'] }}" cy="{{ $p['y'] }}" r="9" fill="transparent"><title>{{ LocaleFormat::date($p['date']) }}: {{ LocaleFormat::number($p['rate'], 1) }}%</title></circle>
                 @endforeach
             </svg>
-            <table class="sr-only">
+            <div class="sr-only">
+            <table>
                 <caption>{{ __('dashboard.charts.attendance_title') }}</caption>
+                <tr><th scope="col">{{ __('dashboard.charts.date') }}</th><th scope="col">{{ __('dashboard.charts.rate') }}</th></tr>
                 @foreach ($attendanceSeries as $day)
-                    <tr><td>{{ $day['date'] }}</td><td>{{ $day['rate'] }}%</td></tr>
+                    <tr><td>{{ LocaleFormat::date($day['date']) }}</td><td>{{ LocaleFormat::number($day['rate'], 1) }}%</td></tr>
                 @endforeach
             </table>
+            </div>
         @endif
     </x-card>
 
@@ -97,11 +101,11 @@
     <x-card :title="__('dashboard.charts.methods_title')" :subtitle="__('dashboard.charts.methods_subtitle')">
         @forelse ($methods as $row)
             <div class="flex items-center gap-3 py-1.5" title="{{ $row['method'] }}: {{ LocaleFormat::taka($row['amount']) }}">
-                <span class="w-28 shrink-0 text-sm text-slate-700 truncate">{{ $row['method'] }}</span>
-                <div class="flex-1 h-3 rounded bg-slate-100 overflow-hidden">
+                <span class="w-20 sm:w-28 shrink-0 text-sm text-slate-700 truncate">{{ $row['method'] }}</span>
+                <div class="flex-1 min-w-12 h-3 rounded bg-slate-100 overflow-hidden">
                     <div class="h-full rounded bg-emerald-600" style="width: {{ round($row['amount'] / $methodMax * 100, 1) }}%"></div>
                 </div>
-                <span class="w-28 shrink-0 text-right text-sm font-semibold text-slate-900 tabular-nums">{{ LocaleFormat::taka($row['amount']) }}</span>
+                <span class="sm:w-28 shrink-0 whitespace-nowrap text-right text-sm font-semibold text-slate-900 tabular-nums">{{ LocaleFormat::taka($row['amount']) }}</span>
             </div>
         @empty
             <p class="text-sm text-slate-500 py-8 text-center">{{ __('dashboard.charts.no_payments') }}</p>
@@ -113,7 +117,7 @@
         @forelse ($classes as $row)
             <div class="flex items-center gap-3 py-1" title="{{ $row['name'] }}: {{ LocaleFormat::number($row['students']) }}">
                 <span class="w-24 shrink-0 text-sm text-slate-700 truncate">{{ $row['name'] }}</span>
-                <div class="flex-1 h-3 rounded bg-slate-100 overflow-hidden">
+                <div class="flex-1 min-w-12 h-3 rounded bg-slate-100 overflow-hidden">
                     <div class="h-full rounded bg-sky-600" style="width: {{ round($row['students'] / $classMax * 100, 1) }}%"></div>
                 </div>
                 <span class="w-10 shrink-0 text-right text-sm font-semibold text-slate-900 tabular-nums">{{ LocaleFormat::number($row['students']) }}</span>

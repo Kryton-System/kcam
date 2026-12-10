@@ -18,7 +18,7 @@
 
     <x-card class="mb-6">
         <form method="GET" action="{{ route('attendance.index') }}" class="grid grid-cols-1 sm:grid-cols-4 gap-3">
-            <x-select name="class_id" :label="__('attendance.index.class')" :selected="$selectedClassId">
+            <x-select name="class_id" :label="__('attendance.index.class')" :selected="$selectedClassId" x-on:change="$el.form.section_id.value = ''; $el.form.requestSubmit()">
                 @foreach ($classes as $class)
                     <option value="{{ $class->id }}" @selected($selectedClassId == $class->id)>
                         {{ $class->name_bn ?? $class->name }}
@@ -49,7 +49,7 @@
                 :description="__('attendance.index.empty_description')"
             />
         @else
-            <form method="POST" action="{{ route('attendance.store') }}">
+            <form method="POST" action="{{ route('attendance.store') }}" x-data="{ busy: false }" x-on:submit="busy = true">
                 @csrf
                 <input type="hidden" name="date" value="{{ $date }}">
 
@@ -67,13 +67,14 @@
                 <div class="divide-y divide-slate-100">
                     @foreach ($enrollments as $enrollment)
                         @php($current = $attendanceMap[$enrollment->id] ?? AttendanceStatus::Present->value)
+                        @php($studentName = $enrollment->student->name_bn ?? $enrollment->student->name)
                         <fieldset class="py-3 flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
-                            <legend class="sr-only">{{ $enrollment->student->name }}</legend>
+                            <legend class="sr-only">{{ \App\Support\Helpers\LocaleFormat::digits($enrollment->roll_no ?? '-') }} {{ $studentName }}</legend>
                             <div class="flex-1 font-semibold text-slate-900">
-                                <span class="text-slate-500 font-mono text-xs mr-2">
+                                <span class="text-slate-500 font-mono text-xs mr-2" aria-hidden="true">
                                     {{ \App\Support\Helpers\LocaleFormat::digits($enrollment->roll_no ?? '-') }}
                                 </span>
-                                {{ $enrollment->student->name_bn ?? $enrollment->student->name }}
+                                <span aria-hidden="true">{{ $studentName }}</span>
                             </div>
                             <div class="flex flex-wrap gap-2">
                                 @foreach (AttendanceStatus::cases() as $status)
@@ -93,7 +94,7 @@
                 </div>
 
                 <div class="mt-5">
-                    <x-button type="submit" variant="primary" size="lg" block>{{ __('attendance.index.save') }}</x-button>
+                    <x-button type="submit" variant="primary" size="lg" block x-bind:disabled="busy">{{ __('attendance.index.save') }}</x-button>
                 </div>
             </form>
         @endif

@@ -8,7 +8,7 @@
 
     @php $g = $student->primaryGuardian; @endphp
 
-    <form method="POST" action="{{ route('students.update', $student) }}" enctype="multipart/form-data" class="max-w-3xl">
+    <form method="POST" action="{{ route('students.update', $student) }}" enctype="multipart/form-data" class="max-w-3xl" x-data="{ busy: false }" x-on:submit="busy = true">
         @csrf
         @method('PUT')
 
@@ -17,21 +17,24 @@
                 <x-input name="name" :label="__('students.fields.name')" :value="old('name', $student->name)" required />
                 <x-input name="name_bn" :label="__('students.fields.name_bn')" :value="old('name_bn', $student->name_bn)" />
                 <x-input name="dob" type="date" :label="__('students.fields.dob')" :value="old('dob', $student->dob?->toDateString())" />
-                <x-select name="gender" :label="__('students.fields.gender')" required :selected="old('gender', $student->gender)">
-                    <option value="male">{{ __('students.genders.male') }}</option>
-                    <option value="female">{{ __('students.genders.female') }}</option>
-                    <option value="other">{{ __('students.genders.other') }}</option>
+                <x-select name="gender" :label="__('students.fields.gender')" required>
+                    @php($selectedGender = (string) old('gender', $student->gender))
+                    <option value="male" @selected($selectedGender === 'male')>{{ __('students.genders.male') }}</option>
+                    <option value="female" @selected($selectedGender === 'female')>{{ __('students.genders.female') }}</option>
+                    <option value="other" @selected($selectedGender === 'other')>{{ __('students.genders.other') }}</option>
                 </x-select>
-                <x-select name="blood_group" :label="__('students.fields.blood_group')" :selected="old('blood_group', $student->blood_group)">
+                <x-select name="blood_group" :label="__('students.fields.blood_group')">
+                    @php($selectedBloodGroup = (string) old('blood_group', $student->blood_group))
                     <option value="">-</option>
                     @foreach (['A+', 'A-', 'B+', 'B-', 'O+', 'O-', 'AB+', 'AB-'] as $bg)
-                        <option value="{{ $bg }}">{{ $bg }}</option>
+                        <option value="{{ $bg }}" @selected($selectedBloodGroup === $bg)>{{ $bg }}</option>
                     @endforeach
                 </x-select>
-                <x-select name="religion" :label="__('students.fields.religion')" :selected="old('religion', $student->religion?->value)">
+                <x-select name="religion" :label="__('students.fields.religion')">
+                    @php($selectedReligion = (string) old('religion', $student->religion?->value))
                     <option value="">{{ __('students.create.select') }}</option>
                     @foreach (\App\Support\Enums\Religion::cases() as $religion)
-                        <option value="{{ $religion->value }}">{{ $religion->label() }}</option>
+                        <option value="{{ $religion->value }}" @selected($selectedReligion === (string) $religion->value)>{{ $religion->label() }}</option>
                     @endforeach
                 </x-select>
                 <x-input
@@ -65,10 +68,11 @@
         <x-card :title="__('students.show.section_guardian')" class="mb-6">
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <x-input name="guardian_name" :label="__('students.fields.guardian_name')" :value="old('guardian_name', $g?->name)" required />
-                <x-select name="guardian_relation" :label="__('students.fields.guardian_relation')" required :selected="old('guardian_relation', $g?->relation ?? 'father')">
-                    <option value="father">{{ __('students.relations.father') }}</option>
-                    <option value="mother">{{ __('students.relations.mother') }}</option>
-                    <option value="other">{{ __('students.relations.other') }}</option>
+                <x-select name="guardian_relation" :label="__('students.fields.guardian_relation')" required>
+                    @php($selectedRelation = (string) old('guardian_relation', $g?->relation ?? 'father'))
+                    <option value="father" @selected($selectedRelation === 'father')>{{ __('students.relations.father') }}</option>
+                    <option value="mother" @selected($selectedRelation === 'mother')>{{ __('students.relations.mother') }}</option>
+                    <option value="other" @selected($selectedRelation === 'other')>{{ __('students.relations.other') }}</option>
                 </x-select>
                 <x-input name="guardian_mobile" :label="__('students.fields.guardian_mobile')" :value="old('guardian_mobile', $g?->mobile)" required />
                 <x-input
@@ -112,7 +116,7 @@
 
         <div class="flex justify-end gap-3">
             <x-button :href="route('students.show', $student)" variant="secondary">{{ __('students.edit.cancel') }}</x-button>
-            <x-button type="submit" variant="primary" size="lg">{{ __('students.edit.save') }}</x-button>
+            <x-button type="submit" variant="primary" size="lg" x-bind:disabled="busy">{{ __('students.edit.save') }}</x-button>
         </div>
     </form>
 </x-app-layout>

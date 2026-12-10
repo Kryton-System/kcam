@@ -40,4 +40,5 @@ return [
         'transport' => 'পরিবহন',
         'more' => 'আরও',
     ],
+    'skip_to_content' => 'মূল বিষয়বস্তুতে যান',
 ];

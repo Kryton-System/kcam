@@ -62,7 +62,12 @@
                 <p class="font-semibold">{{ __('portal.show.total_due') }}: {{ \App\Support\Helpers\LocaleFormat::taka($totalDue, true) }}</p>
                 @forelse ($invoices as $invoice)
                     <div class="flex justify-between border-b border-slate-100 pb-2">
-                        <span>{{ $invoice->month }} | {{ $invoice->status }}</span>
+                        @php
+                        $invoiceMonthLabel = $invoice->month && preg_match('/^\d{4}-\d{2}$/', $invoice->month)
+                            ? \App\Support\Helpers\LocaleFormat::monthName((int) substr($invoice->month, 5, 2)).' '.\App\Support\Helpers\LocaleFormat::digits(substr($invoice->month, 0, 4))
+                            : ($invoice->month ?? '-');
+                    @endphp
+                        <span>{{ $invoiceMonthLabel }} | {{ __('fees.index.status_'.$invoice->status) }}</span>
                         <span>{{ \App\Support\Helpers\LocaleFormat::taka($invoice->paid, true) }} / {{ \App\Support\Helpers\LocaleFormat::taka($invoice->total, true) }}</span>
                     </div>
                 @empty
@@ -94,12 +99,28 @@
                                 {{ __('portal.show.download_transcript') }}
                             </a>
                         </div>
-                        @foreach ($marks as $mark)
-                            <div class="flex justify-between border-b border-slate-100 py-1">
-                                <span>{{ $mark->subject?->name_bn ?? $mark->subject?->name }}</span>
-                                <span>{{ $mark->marks }} | {{ $mark->grade }} | {{ $mark->gp }}</span>
-                            </div>
-                        @endforeach
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left">
+                                <thead class="text-xs text-slate-500">
+                                    <tr class="border-b border-slate-200">
+                                        <th scope="col" class="py-1 pr-2 font-semibold">{{ __('exams.marks.subject') }}</th>
+                                        <th scope="col" class="py-1 px-2 font-semibold text-right">{{ __('exams.marks.col_marks') }}</th>
+                                        <th scope="col" class="py-1 px-2 font-semibold text-right">{{ __('portal.show.grade') }}</th>
+                                        <th scope="col" class="py-1 pl-2 font-semibold text-right">{{ __('portal.show.gp') }}</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach ($marks as $mark)
+                                        <tr class="border-b border-slate-100">
+                                            <td class="py-1 pr-2">{{ $mark->subject?->name_bn ?? $mark->subject?->name }}</td>
+                                            <td class="py-1 px-2 text-right">{{ $mark->marks !== null ? \App\Support\Helpers\LocaleFormat::digits($mark->marks) : '-' }}</td>
+                                            <td class="py-1 px-2 text-right">{{ $mark->grade ?? '-' }}</td>
+                                            <td class="py-1 pl-2 text-right">{{ $mark->gp !== null ? \App\Support\Helpers\LocaleFormat::digits($mark->gp) : '-' }}</td>
+                                        </tr>
+                                    @endforeach
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
                 @empty
                     <p class="text-slate-500">{{ __('portal.show.no_results') }}</p>

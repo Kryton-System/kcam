@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 return [
     'index' => [
+        'confirm_pay' => 'Mark the salary of :name (:amount) as paid? Deductions and advances will be locked. Save any unsaved edits first.',
+        'col_actions' => 'Actions',
         'title' => 'Payroll',
         'heading' => 'Payroll',
         'subheading' => 'Monthly payslips, deductions and advances',

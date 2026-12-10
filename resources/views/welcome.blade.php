@@ -30,7 +30,7 @@
                 </div>
             </a>
 
-            <nav class="hidden lg:flex items-center gap-7 text-sm font-medium text-slate-600" aria-label="{{ __('app.name') }}">
+            <nav class="hidden lg:flex items-center gap-7 text-sm font-medium text-slate-600" aria-label="{{ __('home.nav.label') }}">
                 <a href="{{ route('features') }}" class="hover:text-emerald-700 transition-colors font-semibold text-emerald-700">{{ __('features.nav') }}</a>
                 <a href="#comparison" class="hover:text-emerald-700 transition-colors">{{ __('home.nav.comparison') }}</a>
                 <a href="#modules" class="hover:text-emerald-700 transition-colors">{{ __('home.nav.modules') }}</a>
@@ -158,9 +158,11 @@
                                 <button
                                     type="button"
                                     role="tab"
+                                    id="role-tab-{{ $roleKey }}"
+                                    aria-controls="role-panel-{{ $roleKey }}"
                                     data-role-tab="{{ $roleKey }}"
                                     aria-selected="{{ $roleKey === 'owner' ? 'true' : 'false' }}"
-                                    class="px-3.5 py-1.5 rounded-md text-xs font-semibold transition-colors cursor-pointer {{ $roleKey === 'owner' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:text-slate-900' }}"
+                                    class="inline-flex items-center min-h-10 px-3.5 py-2 rounded-md text-xs font-semibold transition-colors cursor-pointer {{ $roleKey === 'owner' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:text-slate-900' }}"
                                 >
                                     {{ __('home.preview.tabs.'.$roleKey) }}
                                 </button>
@@ -172,7 +174,7 @@
                         @php
                             $panel = __('home.preview.'.$roleKey);
                         @endphp
-                        <div data-role-panel="{{ $roleKey }}" class="{{ $roleKey === 'owner' ? '' : 'hidden' }} space-y-4">
+                        <div data-role-panel="{{ $roleKey }}" id="role-panel-{{ $roleKey }}" role="tabpanel" aria-labelledby="role-tab-{{ $roleKey }}" tabindex="0" class="{{ $roleKey === 'owner' ? '' : 'hidden' }} space-y-4">
                             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
                                 @foreach ($panel['kpis'] as $kpi)
                                     @php
@@ -361,9 +363,9 @@
                 <div class="divide-y divide-slate-200 bg-white rounded-2xl border border-slate-200 px-6">
                     @foreach (__('home.faq.items') as $faq)
                         <details class="py-5 group">
-                            <summary class="flex items-center justify-between gap-4 cursor-pointer list-none text-sm sm:text-base font-semibold text-slate-900">
+                            <summary class="flex items-center justify-between gap-4 cursor-pointer list-none rounded focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 text-sm sm:text-base font-semibold text-slate-900">
                                 <span>{{ $faq['q'] }}</span>
-                                <span class="text-slate-400 group-open:rotate-45 transition-transform text-lg leading-none">+</span>
+                                <span aria-hidden="true" class="text-slate-400 group-open:rotate-45 transition-transform text-lg leading-none">+</span>
                             </summary>
                             <p class="mt-3 text-sm text-slate-600 leading-relaxed pr-6">{{ $faq['a'] }}</p>
                         </details>

@@ -38,7 +38,7 @@
         @endisset
     </div>
 
-    <p class="mt-1.5 text-xl font-bold text-slate-900 tabular-nums tracking-tight">{{ $value }}</p>
+    <p class="mt-1.5 text-lg min-[400px]:text-xl font-bold text-slate-900 tabular-nums tracking-tight break-words">{{ $value }}</p>
 
     @if ($progress !== null)
         @php

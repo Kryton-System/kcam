@@ -21,9 +21,7 @@
                 <x-button :href="route('exams.results.pdf', [$exam, 'class_id' => $selectedClass->id])" variant="secondary">
                     {{ __('exams.show.export_pdf') }}
                 </x-button>
-                <button type="button" onclick="window.print()" class="inline-flex items-center justify-center px-4 py-2 text-sm font-medium rounded-lg border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 min-h-[42px]">
-                    {{ __('exams.show.print') }}
-                </button>
+                <x-button variant="secondary" onclick="window.print()">{{ __('exams.show.print') }}</x-button>
             @endif
 
             @can('enter-marks')
@@ -34,12 +32,12 @@
 
             @can('publish-results')
                 @if ($exam->published_at)
-                    <form method="POST" action="{{ route('exams.unpublish', $exam) }}">
+                    <form method="POST" action="{{ route('exams.unpublish', $exam) }}" x-data x-on:submit="if (! confirm(@js(__('exams.show.unpublish_confirm')))) $event.preventDefault()">
                         @csrf
                         <x-button type="submit" variant="secondary">{{ __('exams.show.unpublish') }}</x-button>
                     </form>
                 @else
-                    <form method="POST" action="{{ route('exams.publish', $exam) }}">
+                    <form method="POST" action="{{ route('exams.publish', $exam) }}" x-data x-on:submit="if (! confirm(@js(__('exams.show.publish_confirm')))) $event.preventDefault()">
                         @csrf
                         <x-button type="submit" variant="primary">{{ __('exams.show.publish') }}</x-button>
                     </form>
@@ -77,7 +75,7 @@
             <div class="flex-1 max-w-xs">
                 <x-select name="class_id" :label="__('exams.show.class_filter')" :selected="$selectedClass?->id">
                     @foreach ($classes as $class)
-                        <option value="{{ $class->id }}">{{ app()->isLocale('bn') ? ($class->name_bn ?? $class->name) : $class->name }}</option>
+                        <option value="{{ $class->id }}" @selected((string) $selectedClass?->id === (string) $class->id)>{{ app()->isLocale('bn') ? ($class->name_bn ?? $class->name) : $class->name }}</option>
                     @endforeach
                 </x-select>
             </div>
@@ -94,7 +92,7 @@
             <x-dashboard-figure :label="__('exams.show.summary_highest')" :value="\App\Support\Helpers\LocaleFormat::digits((string) $tabulation['summary']['highest_total'])" />
         </div>
 
-        <x-card :title="($selectedClass?->name ?? '').' - '.($exam->name)">
+        <x-card :title="(app()->isLocale('bn') ? ($selectedClass?->name_bn ?: $selectedClass?->name) : $selectedClass?->name).' - '.(app()->isLocale('bn') ? ($exam->name_bn ?: $exam->name) : $exam->name)">
             @if (empty($tabulation['rows']))
                 <x-empty-state :title="__('exams.show.no_students')" />
             @else
@@ -117,7 +115,7 @@
                             $student = $enrollment->student;
                         @endphp
                         <tr class="hover:bg-slate-50/70">
-                            <td class="px-4 py-3 tabular-nums text-slate-600">{{ $enrollment->roll_no ?? '-' }}</td>
+                            <td class="px-4 py-3 tabular-nums text-slate-600">{{ $enrollment->roll_no !== null ? \App\Support\Helpers\LocaleFormat::digits($enrollment->roll_no) : '-' }}</td>
                             <td class="px-4 py-3 font-medium text-slate-900">
                                 {{ app()->isLocale('bn') ? ($student->name_bn ?? $student->name) : $student->name }}
                             </td>
@@ -127,7 +125,7 @@
                                 @endphp
                                 <td class="px-4 py-3 tabular-nums text-slate-700 whitespace-nowrap">
                                     @if ($cell['marks'] !== null)
-                                        {{ rtrim(rtrim((string) $cell['marks'], '0'), '.') }}
+                                        {{ \App\Support\Helpers\LocaleFormat::digits(rtrim(rtrim((string) $cell['marks'], '0'), '.')) }}
                                         <span class="text-xs text-slate-500">({{ $cell['grade'] }})</span>
                                     @else
                                         -
@@ -135,10 +133,10 @@
                                 </td>
                             @endforeach
                             <td class="px-4 py-3 font-semibold text-slate-900 tabular-nums whitespace-nowrap">
-                                {{ $row['graded_subjects'] > 0 ? $row['total_obtained'].' / '.$row['total_full'] : '-' }}
+                                {{ $row['graded_subjects'] > 0 ? \App\Support\Helpers\LocaleFormat::digits($row['total_obtained'].' / '.$row['total_full']) : '-' }}
                             </td>
                             <td class="px-4 py-3 font-semibold tabular-nums">
-                                {{ $row['gpa'] !== null ? number_format($row['gpa'], 2) : '-' }}
+                                {{ $row['gpa'] !== null ? \App\Support\Helpers\LocaleFormat::number($row['gpa'], 2) : '-' }}
                             </td>
                             <td class="px-4 py-3">
                                 @if ($row['grade'] === null)
@@ -150,7 +148,7 @@
                                 @endif
                             </td>
                             <td class="px-4 py-3 tabular-nums font-semibold text-slate-800">
-                                {{ $row['rank'] !== null ? '#'.$row['rank'] : '-' }}
+                                {{ $row['rank'] !== null ? '#'.\App\Support\Helpers\LocaleFormat::digits($row['rank']) : '-' }}
                             </td>
                             <td class="px-4 py-3 whitespace-nowrap space-x-2 print:hidden">
                                 <a href="{{ route('students.transcript.show', [$student, 'exam_id' => $exam->id]) }}" class="text-emerald-700 font-medium hover:underline text-xs">{{ __('exams.show.view_transcript') }}</a>

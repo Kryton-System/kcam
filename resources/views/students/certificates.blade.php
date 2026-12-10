@@ -54,7 +54,7 @@
                         name="conduct"
                         :label="__('certificates.form.conduct')"
                         :placeholder="__('certificates.form.conduct_placeholder')"
-                        :value="old('conduct', 'Good')"
+                        :value="old('conduct', __('certificates.form.conduct_default'))"
                     />
 
                     <div class="md:col-span-2 lg:col-span-3">
@@ -101,7 +101,7 @@
                                 </x-badge>
                             </td>
                             <td class="px-4 py-3 text-sm text-slate-700 tabular-nums">
-                                {{ $certificate->issued_on?->format('Y-m-d') ?? '-' }}
+                                {{ $certificate->issued_on ? \App\Support\Helpers\LocaleFormat::date($certificate->issued_on) : '-' }}
                             </td>
                             <td class="px-4 py-3">
                                 <div class="flex flex-wrap items-center gap-2">

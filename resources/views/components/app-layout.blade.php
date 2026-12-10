@@ -2,7 +2,7 @@
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="h-full bg-slate-50">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
     <title>{{ $title ?? config('app.name', 'KCAM') }} | {{ __('app.tagline') }}</title>
@@ -25,6 +25,7 @@
     @livewireStyles
 </head>
 <body class="h-full text-slate-900 font-sans antialiased pb-20 md:pb-0 flex flex-col md:flex-row bg-slate-50">
+    <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:bg-white focus:px-3 focus:py-2 focus:rounded-lg focus:ring-2 focus:ring-emerald-600">{{ __('app.skip_to_content') }}</a>
 
     <!-- Desktop Sidebar -->
     <aside class="hidden md:flex md:w-64 md:flex-col md:fixed md:inset-y-0 bg-white border-r border-slate-200 z-30">
@@ -40,9 +41,9 @@
                         </div>
                     @endif
                     <div>
-                        <h2 class="text-sm font-bold text-slate-900 leading-tight">
+                        <p class="text-sm font-bold text-slate-900 leading-tight">
                             {{ auth()->user()?->school?->name_bn ?? auth()->user()?->school?->name ?? __('app.name') }}
-                        </h2>
+                        </p>
                         <span class="inline-block text-[11px] text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded font-medium mt-0.5">
                             {{ auth()->user()?->role?->label() ?? __('app.user_fallback') }}
                         </span>
@@ -242,15 +243,15 @@
                 <a href="{{ route('profile.edit') }}" class="flex items-center gap-2 min-w-0 rounded-lg p-1 -m-1 hover:bg-slate-50 {{ request()->routeIs('profile.*') ? 'bg-emerald-50' : '' }}" title="{{ __('app.nav.profile') }}">
                     <x-avatar :user="auth()->user()" size="xs" />
                     <div class="truncate text-xs">
-                        <p class="font-semibold text-slate-900 truncate">{{ auth()->user()?->name ?? 'User' }}</p>
+                        <p class="font-semibold text-slate-900 truncate">{{ auth()->user()?->name ?? __('app.user_fallback') }}</p>
                         <p class="text-slate-500 truncate">{{ __('app.nav.profile') }}</p>
                     </div>
                 </a>
 
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
-                    <button type="submit" class="text-slate-400 hover:text-slate-700 p-1.5 rounded-lg" title="{{ __('app.logout') }}">
-                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <button type="submit" class="text-slate-400 hover:text-slate-700 p-1.5 rounded-lg" title="{{ __('app.logout') }}" aria-label="{{ __('app.logout') }}">
+                        <svg class="w-5 h-5" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
                         </svg>
                     </button>
@@ -260,30 +261,31 @@
     </aside>
 
     <!-- Mobile Header -->
-    <header class="md:hidden sticky top-0 z-20 bg-white border-b border-slate-200 px-4 py-3 flex items-center justify-between">
-        <a href="{{ route('dashboard') }}" class="flex items-center gap-2.5 rounded-lg focus-visible:outline-2 focus-visible:outline-emerald-600" aria-label="{{ __('app.name') }}">
-            <div class="w-8 h-8 rounded-lg bg-emerald-600 flex items-center justify-center text-white font-bold text-sm">
+    <header class="md:hidden sticky top-0 z-20 bg-white border-b border-slate-200 px-3 py-3 flex items-center justify-between gap-2">
+        <a href="{{ route('dashboard') }}" class="flex min-w-0 flex-1 items-center gap-2.5 rounded-lg focus-visible:outline-2 focus-visible:outline-emerald-600" aria-label="{{ __('app.name') }}">
+            <div class="w-8 h-8 shrink-0 rounded-lg bg-emerald-600 flex items-center justify-center text-white font-bold text-sm">
                 K
             </div>
-            <div>
-                <h1 class="text-sm font-bold text-slate-900 leading-tight">
-                    {{ auth()->user()?->school?->name_bn ?? auth()->user()?->school?->name ?? __('app.name') }}
-                </h1>
+            <div class="hidden min-[360px]:block min-w-0">
+                @php $mobileSchool = auth()->user()?->school; @endphp
+                <p class="text-sm font-bold text-slate-900 leading-tight line-clamp-2 break-words">
+                    {{ $mobileSchool ? (app()->isLocale('bn') ? ($mobileSchool->name_bn ?: $mobileSchool->name) : $mobileSchool->name) : __('app.name') }}
+                </p>
                 <span class="text-[10px] text-slate-500 font-medium">
                     {{ auth()->user()?->role?->label() ?? '' }}
                 </span>
             </div>
         </a>
 
-        <div class="flex items-center gap-2">
+        <div class="flex shrink-0 items-center gap-1">
             <x-language-switcher />
             <a href="{{ route('profile.edit') }}" class="touch-target flex items-center justify-center" aria-label="{{ __('app.nav.profile') }}">
                 <x-avatar :user="auth()->user()" size="xs" />
             </a>
         <form method="POST" action="{{ route('logout') }}">
             @csrf
-            <button type="submit" class="p-2 text-slate-500 hover:text-slate-800 touch-target flex items-center justify-center">
-                <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <button type="submit" class="p-2 text-slate-500 hover:text-slate-800 touch-target flex items-center justify-center" aria-label="{{ __('app.logout') }}" title="{{ __('app.logout') }}">
+                <svg class="w-5 h-5" aria-hidden="true" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
                 </svg>
             </button>
@@ -292,7 +294,7 @@
     </header>
 
     <!-- Main Content Area -->
-    <main class="flex-1 min-w-0 md:pl-64 flex flex-col min-h-screen">
+    <main id="main" tabindex="-1" class="focus:outline-none flex-1 min-w-0 md:pl-64 flex flex-col min-h-screen">
         <div class="flex-1 px-4 py-5 sm:px-6 md:px-8 max-w-7xl w-full mx-auto">
             @if (isset($header))
                 <div class="mb-6 pb-4 border-b border-slate-200/70 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
@@ -385,13 +387,13 @@
         $moreNavActive = $moreNavItems->contains(fn (array $item): bool => $item['active']);
     @endphp
 
-    <div x-data="{ moreOpen: false }" @keydown.escape.window="moreOpen = false">
+    <div x-data="{ moreOpen: false }" @keydown.escape.window="if (moreOpen) { moreOpen = false; $refs.moreToggle?.focus(); }">
         @if ($hasMoreMenu)
             <div x-show="moreOpen" x-transition.opacity style="display: none" class="md:hidden fixed inset-0 z-30 bg-slate-900/40" @click="moreOpen = false" aria-hidden="true"></div>
 
             <div id="mobile-more-menu" x-show="moreOpen" x-transition style="display: none" class="md:hidden fixed inset-x-0 bottom-16 z-40 grid grid-cols-4 gap-2 rounded-t-2xl border-t border-slate-200 bg-white px-3 pt-3 pb-4">
                 @foreach ($moreNavItems as $item)
-                    <a href="{{ $item['href'] }}" class="flex min-h-[64px] flex-col items-center justify-center gap-1 rounded-xl px-1 text-center {{ $item['active'] ? 'bg-emerald-50 text-emerald-700 font-bold' : 'text-slate-600 hover:bg-slate-50' }}" @if ($item['active']) aria-current="page" @endif>
+                    <a @if ($loop->first) x-ref="moreFirst" @endif href="{{ $item['href'] }}" class="flex min-h-[64px] flex-col items-center justify-center gap-1 rounded-xl px-1 text-center {{ $item['active'] ? 'bg-emerald-50 text-emerald-700 font-bold' : 'text-slate-600 hover:bg-slate-50' }}" @if ($item['active']) aria-current="page" @endif>
                         <svg class="h-6 w-6 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="{{ $item['icon'] }}" />
                         </svg>
@@ -412,7 +414,7 @@
             @endforeach
 
             @if ($hasMoreMenu)
-                <button type="button" class="flex min-w-0 flex-1 flex-col items-center justify-center py-1 min-h-[48px] {{ $moreNavActive ? 'text-emerald-700 font-bold' : 'text-slate-500' }}" @click="moreOpen = !moreOpen" :aria-expanded="moreOpen ? 'true' : 'false'" aria-controls="mobile-more-menu">
+                <button type="button" class="flex min-w-0 flex-1 flex-col items-center justify-center py-1 min-h-[48px] {{ $moreNavActive ? 'text-emerald-700 font-bold' : 'text-slate-500' }}" x-ref="moreToggle" @click="moreOpen = !moreOpen; $nextTick(() => moreOpen && $refs.moreFirst?.focus())" :aria-expanded="moreOpen ? 'true' : 'false'" aria-controls="mobile-more-menu">
                     <svg class="w-5 h-5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 12h.01M12 12h.01M19 12h.01" />
                     </svg>

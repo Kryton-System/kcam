@@ -16,4 +16,5 @@ return [
         'confirm' => 'Yes, confirm',
         'cancel' => 'Cancel',
     ],
+    'close' => 'Close',
 ];

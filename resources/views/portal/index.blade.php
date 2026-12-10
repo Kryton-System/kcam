@@ -13,10 +13,7 @@
     </x-slot:header>
 
     @if ($children->isEmpty())
-        <x-card>
-            <p class="text-sm text-slate-600">{{ __('portal.index.empty') }}</p>
-            <p class="text-xs text-slate-500 mt-2">{{ __('profile.details.parent_mobile_hint') }}</p>
-        </x-card>
+        <x-empty-state :title="__('portal.index.empty')" :description="__('profile.details.parent_mobile_hint')" />
     @else
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             @foreach ($children as $child)

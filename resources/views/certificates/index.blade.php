@@ -41,7 +41,7 @@
                         name="conduct"
                         :label="__('certificates.form.conduct')"
                         :placeholder="__('certificates.form.conduct_placeholder')"
-                        :value="old('conduct', 'Good')"
+                        :value="old('conduct', __('certificates.form.conduct_default'))"
                     />
 
                     <div class="md:col-span-2 lg:col-span-3">
@@ -68,10 +68,11 @@
                         name="search"
                         :placeholder="__('certificates.filters.search')"
                         :value="$search"
+                        aria-label="{{ __('certificates.filters.search') }}"
                     />
                 </div>
                 <div class="w-full sm:w-64">
-                    <x-select name="type">
+                    <x-select name="type" aria-label="{{ __('certificates.list.col_type') }}">
                         <option value="">{{ __('certificates.filters.all_types') }}</option>
                         @foreach ($types as $certType)
                             <option value="{{ $certType->value }}" @selected($selectedType === $certType->value)>
@@ -133,7 +134,7 @@
                                 </x-badge>
                             </td>
                             <td class="px-4 py-3 text-sm text-slate-700 tabular-nums">
-                                {{ $certificate->issued_on?->format('Y-m-d') ?? '-' }}
+                                {{ $certificate->issued_on ? \App\Support\Helpers\LocaleFormat::date($certificate->issued_on) : '-' }}
                             </td>
                             <td class="px-4 py-3">
                                 <div class="flex items-center gap-2">

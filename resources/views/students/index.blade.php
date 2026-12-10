@@ -31,11 +31,12 @@
                     name="search"
                     :placeholder="__('students.index.search_placeholder')"
                     :value="request('search')"
+                    aria-label="{{ __('students.index.search_placeholder') }}"
                 />
             </div>
 
             <div>
-                <x-select name="class_id" :placeholder="__('students.index.all_classes')" :selected="request('class_id')">
+                <x-select name="class_id" aria-label="{{ __('students.fields.class') }}" :placeholder="__('students.index.all_classes')" :selected="request('class_id')">
                     @foreach ($classes as $c)
                         <option value="{{ $c->id }}" @selected(request('class_id') == $c->id)>
                             {{ $c->name_bn ?? $c->name }}
@@ -45,7 +46,7 @@
             </div>
 
             <div>
-                <x-select name="status" :selected="request('status')">
+                <x-select name="status" aria-label="{{ __('students.index.columns.status') }}">
                     <option value="">{{ __('students.index.all_statuses') }}</option>
                     <option value="active" @selected(request('status') === 'active')>{{ __('students.index.status_active') }}</option>
                     <option value="inactive" @selected(request('status') === 'inactive')>{{ __('students.index.status_inactive') }}</option>
@@ -53,10 +54,11 @@
             </div>
 
             <div>
-                <x-select name="sort" :selected="request('sort', 'name')">
-                    <option value="name">{{ __('students.index.sort_name') }}</option>
-                    <option value="code">{{ __('students.index.sort_code') }}</option>
-                    <option value="newest">{{ __('students.index.sort_newest') }}</option>
+                <x-select name="sort" aria-label="{{ __('students.index.filter_sort') }}">
+                    @php($selectedSort = (string) request('sort', 'name'))
+                    <option value="name" @selected($selectedSort === 'name')>{{ __('students.index.sort_name') }}</option>
+                    <option value="code" @selected($selectedSort === 'code')>{{ __('students.index.sort_code') }}</option>
+                    <option value="newest" @selected($selectedSort === 'newest')>{{ __('students.index.sort_newest') }}</option>
                 </x-select>
             </div>
 
@@ -112,7 +114,12 @@
                             {{ \App\Support\Helpers\LocaleFormat::digits($student->primaryGuardian?->mobile ?? '-') }}
                         </td>
                         <td class="px-4 py-3">
-                            <x-badge variant="success">{{ $student->status?->label() ?? '-' }}</x-badge>
+                            <x-badge :variant="match ($student->status) {
+                                \App\Support\Enums\StudentStatus::Active => 'success',
+                                \App\Support\Enums\StudentStatus::Dropped => 'danger',
+                                \App\Support\Enums\StudentStatus::Transferred, \App\Support\Enums\StudentStatus::Graduated => 'info',
+                                default => 'neutral',
+                            }">{{ $student->status?->label() ?? '-' }}</x-badge>
                         </td>
                     </tr>
                 @endforeach

@@ -17,7 +17,7 @@
     </x-slot:header>
 
     <x-card :title="__('inventory.show.new_movement')" class="mb-6">
-        <form method="POST" action="{{ route('inventory.movements.store', $item) }}" class="space-y-4">
+        <form method="POST" action="{{ route('inventory.movements.store', $item) }}" class="space-y-4" x-data="{ busy: false }" @submit="busy = true">
             @csrf
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -31,7 +31,7 @@
                 <x-input name="note" :label="__('inventory.show.note')" :value="old('note')" />
             </div>
 
-            <x-button type="submit" variant="primary">{{ __('inventory.show.save') }}</x-button>
+            <x-button type="submit" variant="primary" x-bind:disabled="busy">{{ __('inventory.show.save') }}</x-button>
         </form>
     </x-card>
 
@@ -42,9 +42,9 @@
             <x-table :headers="[__('inventory.show.col_date'), __('inventory.show.col_type'), __('inventory.show.col_qty'), __('inventory.show.col_reason'), __('inventory.show.col_note'), __('inventory.show.col_user')]">
                 @foreach ($movements as $movement)
                     <tr>
-                        <td class="px-4 py-3 text-slate-700 whitespace-nowrap">{{ $movement->created_at?->format('d/m/Y H:i') }}</td>
+                        <td class="px-4 py-3 text-slate-700 whitespace-nowrap">{{ \App\Support\Helpers\LocaleFormat::date($movement->created_at) }} {{ $movement->created_at ? \App\Support\Helpers\LocaleFormat::digits($movement->created_at->format('H:i')) : '' }}</td>
                         <td class="px-4 py-3 text-slate-700">{{ $movement->type->label() }}</td>
-                        <td class="px-4 py-3 font-semibold {{ $movement->quantity < 0 ? 'text-red-700' : 'text-emerald-700' }}">{{ $movement->quantity > 0 ? '+' : '' }}{{ $movement->quantity }}</td>
+                        <td class="px-4 py-3 font-semibold {{ $movement->quantity < 0 ? 'text-red-700' : 'text-emerald-700' }}">{{ \App\Support\Helpers\LocaleFormat::digits(($movement->quantity > 0 ? '+' : '') . $movement->quantity) }}</td>
                         <td class="px-4 py-3 text-slate-900">{{ $movement->reason }}</td>
                         <td class="px-4 py-3 text-slate-500">{{ $movement->note }}</td>
                         <td class="px-4 py-3 text-slate-500">{{ $movement->user?->name }}</td>

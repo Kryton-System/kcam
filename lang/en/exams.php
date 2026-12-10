@@ -30,6 +30,8 @@ return [
         'submit' => 'Create Exam',
     ],
     'show' => [
+        'unpublish_confirm' => 'Unpublish these results? Guardians will no longer see them and marks entry will reopen.',
+        'publish_confirm' => 'Publish these results? Marks will be locked and results will be shown to guardians.',
         'title' => 'Exam Results',
         'back' => 'Back to exams',
         'edit_details' => 'Edit exam details',

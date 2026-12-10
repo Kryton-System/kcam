@@ -43,7 +43,7 @@ test('teacher sees the marks grid for a subject', function (): void {
     ['exam' => $exam, 'subject' => $subject, 'student' => $student] = examSetup($teacher->school);
 
     $this->actingAs($teacher)->get(route('exams.marks.edit', [$exam, 'subject_id' => $subject->id]))
-        ->assertOk()->assertSee($student->name_bn ?? $student->name);
+        ->assertOk()->assertSee($student->name);
 });
 
 test('teacher saves marks and grades are calculated', function (): void {

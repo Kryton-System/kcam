@@ -8,7 +8,7 @@
         <p class="text-xs text-slate-500 mt-1">{{ __('auth.register.subheading') }}</p>
     </div>
 
-    <form method="POST" action="{{ route('register') }}" class="space-y-4">
+    <form method="POST" action="{{ route('register') }}" class="space-y-4" x-data="{ submitting: false }" @submit="submitting = true" @pageshow.window="submitting = false">
         @csrf
 
         <div class="space-y-3 pb-3 border-b border-slate-100">
@@ -19,6 +19,7 @@
                 :label="__('auth.register.school_name')"
                 :placeholder="__('auth.register.school_name_placeholder')"
                 :value="old('name')"
+                autocomplete="organization"
                 required
             />
 
@@ -32,6 +33,8 @@
             <x-input
                 name="phone"
                 :label="__('auth.register.phone')"
+                type="tel"
+                autocomplete="tel"
                 placeholder="017xxxxxxxx"
                 :value="old('phone')"
                 required
@@ -42,6 +45,7 @@
                 :label="__('auth.register.address')"
                 :placeholder="__('auth.register.address_placeholder')"
                 :value="old('address')"
+                autocomplete="street-address"
             />
         </div>
 
@@ -53,6 +57,7 @@
                 :label="__('auth.register.owner_name')"
                 :placeholder="__('auth.register.owner_name_placeholder')"
                 :value="old('owner_name')"
+                autocomplete="name"
                 required
             />
 
@@ -62,12 +67,14 @@
                 type="email"
                 placeholder="owner@school.com"
                 :value="old('owner_email')"
+                autocomplete="email"
                 required
             />
 
             <x-input
                 name="owner_password"
                 :label="__('auth.register.owner_password')"
+                autocomplete="new-password"
                 type="password"
                 placeholder="••••••••"
                 required
@@ -76,14 +83,16 @@
             <x-input
                 name="owner_password_confirmation"
                 :label="__('auth.register.owner_password_confirmation')"
+                autocomplete="new-password"
                 type="password"
                 placeholder="••••••••"
                 required
             />
         </div>
 
-        <x-button type="submit" variant="primary" block="true" class="mt-4">
-            {{ __('auth.register.submit') }}
+        <x-button type="submit" variant="primary" block="true" class="mt-4" x-bind:disabled="submitting" x-bind:aria-busy="submitting">
+            <span x-show="!submitting">{{ __('auth.register.submit') }}</span>
+            <span x-show="submitting" style="display: none">{{ __('auth.processing') }}</span>
         </x-button>
     </form>
 

@@ -126,13 +126,14 @@ test('teacher dashboard shows attendance and upcoming exams but no fee or expens
         'starts_on' => now()->addDays(5)->toDateString(),
         'ends_on' => now()->addDays(8)->toDateString(),
     ]);
-    Notice::factory()->create(['school_id' => $data['school']->id, 'title_bn' => 'শুক্রবার অভিভাবক সভা', 'sent_at' => now()]);
+    Notice::factory()->create(['school_id' => $data['school']->id, 'title' => 'Friday guardian meeting', 'title_bn' => 'শুক্রবার অভিভাবক সভা', 'sent_at' => now()]);
 
     $this->actingAs($teacher)->get(route('dashboard'))
         ->assertOk()
         ->assertSee('Present')
-        ->assertSee('মধ্যবর্তী পরীক্ষা')
-        ->assertSee('শুক্রবার অভিভাবক সভা')
+        ->assertSee('Mid Term Exam')
+        ->assertDontSee('মধ্যবর্তী পরীক্ষা')
+        ->assertSee('Friday guardian meeting')
         ->assertSee('Rafi Khan')
         ->assertDontSee('৳600.00')
         ->assertDontSee('৳400.00')

@@ -44,13 +44,13 @@
                 <dl class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3 text-sm flex-1">
                     <div><dt class="text-slate-500">{{ __('students.fields.name_bn') }}</dt><dd class="font-medium text-slate-900">{{ $student->name_bn ?: $dash }}</dd></div>
                     <div><dt class="text-slate-500">{{ __('students.fields.name') }}</dt><dd class="font-medium text-slate-900">{{ $student->name ?: $dash }}</dd></div>
-                    <div><dt class="text-slate-500">{{ __('students.fields.dob') }}</dt><dd class="font-medium text-slate-900">{{ $student->dob?->format('d/m/Y') ?: $dash }}</dd></div>
+                    <div><dt class="text-slate-500">{{ __('students.fields.dob') }}</dt><dd class="font-medium text-slate-900">{{ $student->dob ? \App\Support\Helpers\LocaleFormat::date($student->dob) : $dash }}</dd></div>
                     <div><dt class="text-slate-500">{{ __('students.fields.gender') }}</dt><dd class="font-medium text-slate-900">{{ __('students.genders.'.$student->gender) }}</dd></div>
                     <div><dt class="text-slate-500">{{ __('students.fields.blood_group') }}</dt><dd class="font-medium text-slate-900">{{ $student->blood_group ?: $dash }}</dd></div>
                     <div><dt class="text-slate-500">{{ __('students.fields.religion') }}</dt><dd class="font-medium text-slate-900">{{ $student->religion?->label() ?: $dash }}</dd></div>
-                    <div><dt class="text-slate-500">{{ __('students.fields.birth_reg_no') }}</dt><dd class="font-medium text-slate-900">{{ $student->birth_reg_no ?: $dash }}</dd></div>
-                    <div><dt class="text-slate-500">{{ __('students.fields.class') }}</dt><dd class="font-medium text-slate-900">{{ $e?->schoolClass?->name_bn ?? $e?->schoolClass?->name ?: $dash }}</dd></div>
-                    <div><dt class="text-slate-500">{{ __('students.fields.roll_no') }}</dt><dd class="font-medium text-slate-900">{{ $e?->roll_no ?: $dash }}</dd></div>
+                    <div><dt class="text-slate-500">{{ __('students.fields.birth_reg_no') }}</dt><dd class="font-medium text-slate-900">{{ $student->birth_reg_no ? \App\Support\Helpers\LocaleFormat::digits($student->birth_reg_no) : $dash }}</dd></div>
+                    <div><dt class="text-slate-500">{{ __('students.fields.class') }}</dt><dd class="font-medium text-slate-900">{{ $e?->schoolClass ? (app()->isLocale('bn') ? ($e->schoolClass->name_bn ?: $e->schoolClass->name) : $e->schoolClass->name) : $dash }}</dd></div>
+                    <div><dt class="text-slate-500">{{ __('students.fields.roll_no') }}</dt><dd class="font-medium text-slate-900">{{ $e?->roll_no ? \App\Support\Helpers\LocaleFormat::digits($e->roll_no) : $dash }}</dd></div>
                     <div class="sm:col-span-2"><dt class="text-slate-500">{{ __('students.fields.address') }}</dt><dd class="font-medium text-slate-900">{{ $student->address ?: $dash }}</dd></div>
                 </dl>
             </div>
@@ -60,8 +60,8 @@
             <dl class="grid grid-cols-1 sm:grid-cols-3 gap-x-6 gap-y-3 text-sm">
                 <div><dt class="text-slate-500">{{ __('students.fields.guardian_name') }}</dt><dd class="font-medium">{{ $g?->name ?: $dash }}</dd></div>
                 <div><dt class="text-slate-500">{{ __('students.fields.guardian_relation') }}</dt><dd class="font-medium">{{ $g?->relation ? __('students.relations.'.$g->relation) : $dash }}</dd></div>
-                <div><dt class="text-slate-500">{{ __('students.fields.guardian_mobile') }}</dt><dd class="font-medium">{{ $g?->mobile ?: $dash }}</dd></div>
-                <div><dt class="text-slate-500">{{ __('students.fields.guardian_nid') }}</dt><dd class="font-medium">{{ $g?->nid ?: $dash }}</dd></div>
+                <div><dt class="text-slate-500">{{ __('students.fields.guardian_mobile') }}</dt><dd class="font-medium">{{ $g?->mobile ? \App\Support\Helpers\LocaleFormat::mobile($g->mobile) : $dash }}</dd></div>
+                <div><dt class="text-slate-500">{{ __('students.fields.guardian_nid') }}</dt><dd class="font-medium">{{ $g?->nid ? \App\Support\Helpers\LocaleFormat::digits($g->nid) : $dash }}</dd></div>
                 <div class="sm:col-span-2">
                     <dt class="text-slate-500">{{ __('students.show.nid_copies') }}</dt>
                     <dd class="font-medium flex flex-wrap gap-3 mt-1">

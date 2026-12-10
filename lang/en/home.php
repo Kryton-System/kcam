@@ -5,6 +5,7 @@ declare(strict_types=1);
 return [
     'title' => 'School Management Platform for Kindergartens & Primary Schools',
     'nav' => [
+        'label' => 'Main navigation',
         'comparison' => 'Why KCAM',
         'modules' => 'Inside the App',
         'onboarding' => 'How It Starts',

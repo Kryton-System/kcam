@@ -13,6 +13,8 @@ return [
     ],
 
     'show' => [
+        'gp' => 'জিপি',
+        'grade' => 'গ্রেড',
         'switch_child' => 'শিশু বদলান',
         'profile' => 'পরিচিতি',
         'class' => 'শ্রেণি',

@@ -1,6 +1,6 @@
 <x-app-layout>
     <x-slot:title>
-        {{ __('dashboard.title') }} | {{ $school?->name_bn ?? $school?->name ?? __('dashboard.fallback_school_name') }}
+        {{ __('dashboard.title') }} | {{ (app()->isLocale('bn') ? ($school?->name_bn ?: $school?->name) : $school?->name) ?: __('dashboard.fallback_school_name') }}
     </x-slot:title>
 
     <x-slot:header>
@@ -66,7 +66,8 @@
                                 <td class="px-4 py-3 tabular-nums text-emerald-700 font-medium">{{ \App\Support\Helpers\LocaleFormat::number($row['present']) }}</td>
                                 <td class="px-4 py-3 tabular-nums text-rose-700">{{ \App\Support\Helpers\LocaleFormat::number($row['absent']) }}</td>
                                 <td class="px-4 py-3 min-w-[110px]">
-                                    <div class="h-1.5 w-full rounded-full bg-slate-100 overflow-hidden">
+                                    <span class="sr-only">{{ \App\Support\Helpers\LocaleFormat::number($rowPct) }}%</span>
+                                    <div class="h-1.5 w-full rounded-full bg-slate-100 overflow-hidden" aria-hidden="true">
                                         <div class="h-full rounded-full {{ $isDone ? 'bg-emerald-600' : 'bg-amber-500' }}" style="width: {{ $rowPct }}%"></div>
                                     </div>
                                 </td>
@@ -105,7 +106,7 @@
                     <ul class="divide-y divide-slate-100">
                         @foreach ($upcomingExams as $exam)
                             <li class="py-2.5 flex items-center justify-between gap-3">
-                                <span class="text-sm font-medium text-slate-900">{{ $exam->name_bn ?? $exam->name }}</span>
+                                <span class="text-sm font-medium text-slate-900">{{ app()->isLocale('bn') ? ($exam->name_bn ?: $exam->name) : $exam->name }}</span>
                                 <span class="text-xs text-slate-500 whitespace-nowrap">{{ \App\Support\Helpers\LocaleFormat::date($exam->starts_on) }}</span>
                             </li>
                         @endforeach
@@ -128,7 +129,7 @@
                     <ul class="divide-y divide-slate-100">
                         @foreach ($recentNotices as $notice)
                             <li class="py-2.5">
-                                <p class="text-sm font-medium text-slate-900">{{ $notice->title_bn ?? $notice->title }}</p>
+                                <p class="text-sm font-medium text-slate-900">{{ app()->isLocale('bn') ? ($notice->title_bn ?: $notice->title) : $notice->title }}</p>
                                 <p class="text-xs text-slate-500 mt-0.5">{{ $notice->sent_at ? \App\Support\Helpers\LocaleFormat::date($notice->sent_at) : __('dashboard.new') }}</p>
                             </li>
                         @endforeach
@@ -162,8 +163,8 @@
                                         {{ $student->name }}
                                     @endif
                                 </td>
-                                <td class="px-4 py-3 text-slate-600">{{ $student->currentEnrollment?->schoolClass?->name_bn ?? $student->currentEnrollment?->schoolClass?->name ?? __('dashboard.na') }}</td>
-                                <td class="px-4 py-3 tabular-nums text-slate-600">{{ \App\Support\Helpers\LocaleFormat::digits($student->currentEnrollment?->roll_no ?? __('dashboard.default_roll')) }}</td>
+                                <td class="px-4 py-3 text-slate-600">@php($studentClass = $student->currentEnrollment?->schoolClass){{ (app()->isLocale('bn') ? ($studentClass?->name_bn ?: $studentClass?->name) : $studentClass?->name) ?: __('dashboard.na') }}</td>
+                                <td class="px-4 py-3 tabular-nums text-slate-600">@php($rollNo = $student->currentEnrollment?->roll_no){{ $rollNo !== null ? \App\Support\Helpers\LocaleFormat::digits($rollNo) : __('dashboard.na') }}</td>
                             </tr>
                         @endforeach
                     </x-table>

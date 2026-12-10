@@ -15,6 +15,7 @@ return [
     ],
 
     'form' => [
+        'conduct_default' => 'Good',
         'title' => 'Issue New Certificate',
         'student' => 'Student',
         'select_student' => 'Select student',
